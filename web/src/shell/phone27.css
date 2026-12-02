@@ -40,10 +40,10 @@
   pointer-events: none;
 }
 
-.shell--mobile .tab-bar::before {
-  content: "";
+/* Real layer elements, not negative-z pseudo-elements (#538). */
+.shell--mobile .tab-bar__bg {
   position: absolute;
-  z-index: -1;
+  z-index: 0;
   left: var(--tab-side);
   right: calc(var(--tab-side) + var(--tab-capsule-h) + var(--space-12));
   bottom: var(--tab-bottom);
@@ -69,11 +69,11 @@
   pointer-events: auto;
 }
 
-.shell--mobile .tab-bar__item:first-child {
+.shell--mobile .tab-bar__item:first-of-type {
   margin-left: var(--space-4);
 }
 
-.shell--mobile .tab-bar__item:nth-last-child(2) {
+.shell--mobile .tab-bar__item:nth-last-of-type(2) {
   margin-right: var(--space-4);
 }
 
@@ -104,7 +104,7 @@
   line-height: 1.2;
 }
 
-.shell--mobile .tab-bar__item:last-child {
+.shell--mobile .tab-bar__item:last-of-type {
   flex: 0 0 var(--tab-capsule-h);
   width: var(--tab-capsule-h);
   margin-left: var(--space-12);
@@ -117,12 +117,12 @@
     var(--shadow-glass);
 }
 
-.shell--mobile .tab-bar__item:last-child[aria-current="page"]::before {
+.shell--mobile .tab-bar__item:last-of-type[aria-current="page"]::before {
   inset: var(--space-4);
 }
 
 /* The search circle shows the glyph only; the name stays for VoiceOver. */
-.shell--mobile .tab-bar__item:last-child .tab-bar__label {
+.shell--mobile .tab-bar__item:last-of-type .tab-bar__label {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -199,6 +199,11 @@
 /* Select mode: the toolbar floats as a glass panel instead of a full-width
    bar. The element still spans to the bottom edge (its height is measured to
    keep the last row clear); the panel is drawn inset 16pt from the edges. */
+.shell--mobile .mobile-library__select-bar > :not(.mobile-library__select-bar-bg) {
+  position: relative;
+  z-index: 1;
+}
+
 .shell--mobile .mobile-library__select-bar {
   isolation: isolate;
   padding: var(--space-8) calc(var(--space-16) + var(--space-8)) calc(var(--tab-bottom) + var(--space-8));
@@ -208,10 +213,9 @@
   backdrop-filter: none;
 }
 
-.shell--mobile .mobile-library__select-bar::before {
-  content: "";
+.shell--mobile .mobile-library__select-bar-bg {
   position: absolute;
-  z-index: -1;
+  z-index: 0;
   inset: 0 var(--space-16) var(--tab-bottom);
   border-radius: var(--radius-28);
   background: var(--glass-chrome);
@@ -599,9 +603,11 @@
   /* #549: the section strip is the top bar; keep it below the notch. */
   html .admin-nav {
     padding-top: calc(var(--safe-top) + var(--space-10));
-    background: var(--material-bar);
-    -webkit-backdrop-filter: var(--blur-bar);
-    backdrop-filter: var(--blur-bar);
+    /* #538: the strip is its own grid row (the page scrolls below it, never under it),
+       and it holds text and buttons, so it carries no backdrop-filter. */
+    background: var(--color-bg-grouped);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 
   html .admin-main h1 {
@@ -635,10 +641,10 @@
     --glass-menu: var(--material-popover);
   }
 
-  .shell--mobile .tab-bar::before,
-  .shell--mobile .tab-bar__item:last-child,
+  .shell--mobile .tab-bar__bg,
+  .shell--mobile .tab-bar__item:last-of-type,
   .shell--mobile .mobile-library__view-switch,
-  .shell--mobile .mobile-library__select-bar::before,
+  .shell--mobile .mobile-library__select-bar-bg,
   .shell--mobile .mobile-library__select-button,
   .shell--mobile .mobile-library__back,
   .shell--mobile .mobile-screen__back,
@@ -681,17 +687,30 @@
   transition: opacity var(--dur-chrome) var(--ease-chrome);
 }
 
-/* Soft edge: grouped-background gradient plus a blur that fades out downward. */
-.shell--mobile .large-title-bar::before {
-  content: "";
+/* Soft edge: grouped-background gradient plus a blur that fades out downward.
+   A SIBLING of the bar, before it (#538): the bar fades with opacity, which would
+   make it the backdrop root and cut the blur off from the content, and nothing
+   with text may sit inside a backdrop-filter layer or share its stacking context.
+   The layer fades with its own opacity. Same height as the bar plus the overhang. */
+.shell--mobile .large-title-bar__bg {
   position: absolute;
-  inset: -24px -32px 0;
-  z-index: -1;
+  top: -24px;
+  left: -32px;
+  right: -32px;
+  z-index: 1;
+  height: calc(env(safe-area-inset-top, 0px) + 44px + var(--space-16) + 24px);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--dur-chrome) var(--ease-chrome);
   background: linear-gradient(to bottom, var(--color-bg-grouped) 45%, transparent);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
   -webkit-mask-image: linear-gradient(to bottom, var(--color-black) 55%, transparent);
   mask-image: linear-gradient(to bottom, var(--color-black) 55%, transparent);
+}
+
+.shell--mobile .large-title-bar__bg[data-collapsed="true"] {
+  opacity: 1;
 }
 
 .shell--mobile .large-title-bar[data-collapsed="true"] {
@@ -714,7 +733,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .shell--mobile .large-title-bar {
+  .shell--mobile .large-title-bar,
+  .shell--mobile .large-title-bar__bg {
     transition: none;
   }
 }

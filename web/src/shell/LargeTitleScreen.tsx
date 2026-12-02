@@ -21,6 +21,8 @@ export default function LargeTitleScreen({
   const [collapsed, setCollapsed] = useState(false);
   return (
     <div className={`${className} large-title-screen`}>
+      {/* #538: the blur is a sibling of the bar (which fades with opacity), not inside it. */}
+      <div className="large-title-bar__bg" data-collapsed={collapsed} aria-hidden="true" />
       <div className="large-title-bar" data-collapsed={collapsed} aria-hidden="true">
         <span className="large-title-bar__title">{title}</span>
       </div>

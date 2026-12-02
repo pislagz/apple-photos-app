@@ -24,6 +24,7 @@ import { viewerKeyAction } from "./viewerKeys";
 import { buildInfoRows, formatShortPlaceName } from "./viewerInfo";
 import { type ViewerTitle, formatViewerTitle } from "./viewerTitle";
 import { useChromeVisibility } from "./useChromeVisibility";
+import { useBarHeightVar } from "../useBarHeightVar";
 
 export interface ViewerProps {
   libraryId: number;
@@ -98,6 +99,10 @@ interface Gesture {
 export default function MobileViewer({ libraryId, items, index, onIndexChange, onClose: onCloseNow, revealItem, fromOtherView }: ViewerProps) {
   const actions = useViewerActions();
   const rootRef = useRef<HTMLDivElement | null>(null);
+  const topBarRef = useRef<HTMLDivElement | null>(null);
+  const bottomBarRef = useRef<HTMLDivElement | null>(null);
+  useBarHeightVar(topBarRef, "--viewer-top-h");
+  useBarHeightVar(bottomBarRef, "--viewer-bottom-h");
   const stageRef = useRef<HTMLDivElement | null>(null);
   const item = items[index];
   // #220: zoom back into the current item's tile; a swipe-down hands over its
@@ -551,7 +556,11 @@ export default function MobileViewer({ libraryId, items, index, onIndexChange, o
           }}
         />
       )}
-      <div className={`mobile-viewer__topbar${moreOpen ? " has-more-open" : ""}`}>
+      {/* #538: bar material = sibling layers of the bars (not inside them: the bars fade with
+          opacity, which would cut the blur off from the photo). */}
+      <div className="mobile-viewer__bar-bg mobile-viewer__bar-bg--top" aria-hidden />
+      <div className="mobile-viewer__bar-bg mobile-viewer__bar-bg--bottom" aria-hidden />
+      <div ref={topBarRef} className={`mobile-viewer__topbar${moreOpen ? " has-more-open" : ""}`}>
         <button type="button" className="mobile-viewer__icon-button" onClick={onClose} aria-label="Close">
           <Icon name="chevron" size={19} className="mobile-viewer__back-chevron" />
         </button>
@@ -708,7 +717,7 @@ export default function MobileViewer({ libraryId, items, index, onIndexChange, o
         )}
         <OriginalOutsideNote outside={detail?.original_outside_library} className="viewer-outside-banner" />
       </div>
-      <div className="mobile-viewer__bottombar">
+      <div ref={bottomBarRef} className="mobile-viewer__bottombar">
         <Filmstrip
           libraryId={libraryId}
           items={items}

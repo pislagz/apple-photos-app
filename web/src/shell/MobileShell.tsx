@@ -263,6 +263,7 @@ export default function MobileShell({
         {route.tab !== "library" && renderContent()}
       </main>
       <nav className="tab-bar" aria-label="Primary">
+        <span className="tab-bar__bg" aria-hidden="true" />
         {TABS.map((tab) => (
           <button
             key={tab.key}

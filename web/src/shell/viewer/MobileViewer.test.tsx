@@ -1094,10 +1094,14 @@ describe("MobileViewer chrome (#211, #111, #131)", () => {
     expect(rule).toContain("cursor: default");
   });
 
-  it("the filmstrip sits directly above the bottom toolbar, inside one blurred bar", () => {
+  it("the filmstrip sits directly above the bottom toolbar, inside one bar over a blur layer", () => {
     setup();
     const bar = document.querySelector(".mobile-viewer__bottombar") as HTMLElement;
-    expect([...bar.children].map((c) => c.className.split(" ")[0])).toEqual(["mobile-viewer__filmstrip", "mobile-viewer__icon-row"]);
+    // #538: the blur layer is a sibling of the bar, not a child.
+    expect([...bar.children].map((c) => c.className.split(" ")[0])).toEqual([
+      "mobile-viewer__filmstrip",
+      "mobile-viewer__icon-row",
+    ]);
   });
 
   // #416: the mobile title is never empty on any commit while stepping.

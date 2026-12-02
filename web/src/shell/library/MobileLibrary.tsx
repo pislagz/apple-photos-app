@@ -846,6 +846,7 @@ export default function MobileLibrary({
         // Laid out like Photos' select toolbar (#259): Share at the left, the
         // count in the middle, the action at the right, 44pt targets.
         <div ref={selectBarRef} className="mobile-library__select-bar" data-testid="select-bar">
+          <div className="mobile-library__select-bar-bg" aria-hidden="true" />
           <div className="mobile-library__select-row">
             <button
               type="button"

@@ -1,5 +1,6 @@
-import type { CSSProperties, ReactNode } from "react";
+import { type CSSProperties, type ReactNode, useRef } from "react";
 import { Icon } from "../icons";
+import { useBarHeightVar } from "../useBarHeightVar";
 
 export type MobileGridNav = { title: string; backLabel: string; onBack: () => void };
 
@@ -34,8 +35,17 @@ export default function MobileGridHeader({
       {selectMode ? "Cancel" : "Select"}
     </button>
   );
+  const barRef = useRef<HTMLDivElement>(null);
+  useBarHeightVar(barRef, "--grid-top-h");
+  const scrimStyle = { "--title-scrim": scrim } as CSSProperties;
   return (
+    <>
+      {/* #538: blur and tint are siblings BEFORE the bar, never its ancestors or children:
+          WebKit blurs text that shares a stacking context with a backdrop-filter layer. */}
+      {!nav && <div className="top-blur mobile-library__top-blur" style={scrimStyle} data-testid="top-blur" aria-hidden />}
+      {!nav && <div className="top-tint mobile-library__top-tint" style={scrimStyle} data-testid="top-tint" aria-hidden />}
     <div
+      ref={barRef}
       className={nav ? "mobile-library__top-bar mobile-library__top-bar--nav" : "mobile-library__top-bar"}
       data-testid="top-bar"
       data-scrim={nav ? undefined : "true"}
@@ -59,5 +69,6 @@ export default function MobileGridHeader({
       )}
       {nav && <h1 className="mobile-screen__title mobile-library__nav-title">{nav.title}</h1>}
     </div>
+    </>
   );
 }
