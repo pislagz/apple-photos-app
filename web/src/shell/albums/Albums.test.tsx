@@ -111,22 +111,23 @@ describe("desktop Albums sidebar group", () => {
     const paris = screen.getByRole("button", { name: "Paris" });
     expect(paris.querySelector(".sidebar__disclosure")).toBeNull();
     expect(paris.querySelector(".sidebar__disclosure-spacer")).not.toBeNull();
-    expect(details.open).toBe(true);
+    // #580: a fresh load starts collapsed, even with the old "closed" key around.
+    expect(details.open).toBe(false);
 
     fireEvent.click(summary);
-    await waitFor(() => expect(details.open).toBe(false));
+    await waitFor(() => expect(details.open).toBe(true));
     await waitFor(() =>
-      expect(JSON.parse(localStorage.getItem("photos-viewer.sidebar-closed-folders") ?? "[]")).toEqual(["F1"]),
+      expect(JSON.parse(localStorage.getItem("photos-viewer.sidebar-open-folders") ?? "[]")).toEqual(["F1"]),
     );
 
     cleanup();
     renderDesktop();
     const again = (await screen.findByText("Trips")).closest("details") as HTMLDetailsElement;
-    expect(again.open).toBe(false);
+    expect(again.open).toBe(true);
 
     fireEvent.click(again.querySelector("summary") as HTMLElement);
-    await waitFor(() => expect(again.open).toBe(true));
-    expect(JSON.parse(localStorage.getItem("photos-viewer.sidebar-closed-folders") ?? "[]")).toEqual([]);
+    await waitFor(() => expect(again.open).toBe(false));
+    expect(JSON.parse(localStorage.getItem("photos-viewer.sidebar-open-folders") ?? "[]")).toEqual([]);
     localStorage.clear();
   });
 

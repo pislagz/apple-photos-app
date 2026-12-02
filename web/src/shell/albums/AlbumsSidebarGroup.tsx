@@ -7,11 +7,12 @@ import type { AlbumsState } from "./useAlbums";
 // P2.1: the desktop sidebar's Albums group -- the folder tree as nested
 // disclosure rows, albums as leaves. Loading and failure show inside the
 // group (with Retry) so the rest of the sidebar stays usable.
-// Folders start open. Only the ones the user closed are remembered, so a new
-// folder shows up open. Storage can be blocked (private mode); then it is
-// session-only.
-const FOLDERS_KEY = "photos-viewer.sidebar-closed-folders";
-function readClosed(): Set<string> {
+// Folders start collapsed (#580). Only the ones the user opened are
+// remembered, so anything untouched stays closed. The old
+// "sidebar-closed-folders" key is ignored. Storage can be blocked (private
+// mode); then it is session-only.
+const FOLDERS_KEY = "photos-viewer.sidebar-open-folders";
+function readOpen(): Set<string> {
   try {
     const raw = JSON.parse(localStorage.getItem(FOLDERS_KEY) ?? "[]");
     return new Set(Array.isArray(raw) ? raw.filter((x): x is string => typeof x === "string") : []);
@@ -20,14 +21,14 @@ function readClosed(): Set<string> {
   }
 }
 
-function useClosedFolders() {
-  const [closed, setClosed] = useState(readClosed);
+function useOpenFolders() {
+  const [opened, setOpened] = useState(readOpen);
   const setOpen = useCallback((id: string, open: boolean) => {
-    setClosed((prev) => {
-      if (prev.has(id) === !open) return prev;
+    setOpened((prev) => {
+      if (prev.has(id) === open) return prev;
       const next = new Set(prev);
-      if (open) next.delete(id);
-      else next.add(id);
+      if (open) next.add(id);
+      else next.delete(id);
       try {
         localStorage.setItem(FOLDERS_KEY, JSON.stringify([...next]));
       } catch {
@@ -36,7 +37,7 @@ function useClosedFolders() {
       return next;
     });
   }, []);
-  return { closed, setOpen };
+  return { opened, setOpen };
 }
 
 export default function AlbumsSidebarGroup({
@@ -78,7 +79,7 @@ function AlbumTree({
   currentId: string | null;
   onOpen: (id: string, title: string) => void;
 }) {
-  const folders = useClosedFolders();
+  const folders = useOpenFolders();
   return <AlbumList nodes={nodes} depth={0} libraryId={libraryId} currentId={currentId} onOpen={onOpen} folders={folders} />;
 }
 
@@ -117,7 +118,7 @@ function AlbumList({
   libraryId: number;
   currentId: string | null;
   onOpen: (id: string, title: string) => void;
-  folders: ReturnType<typeof useClosedFolders>;
+  folders: ReturnType<typeof useOpenFolders>;
 }) {
   return (
     <ul>
@@ -125,7 +126,7 @@ function AlbumList({
         node.kind === "folder" ? (
           <li key={node.id}>
             <details
-              open={!folders.closed.has(node.id)}
+              open={folders.opened.has(node.id)}
               className="sidebar__folder"
               onToggle={(e) => folders.setOpen(node.id, e.currentTarget.open)}
             >
