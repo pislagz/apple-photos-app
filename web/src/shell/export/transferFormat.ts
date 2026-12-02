@@ -51,13 +51,15 @@ export function useTransferFormat(): [TransferFormat, (value: TransferFormat) =>
   return [value, setTransferFormat];
 }
 
-export const TRANSFER_FORMAT_OPTIONS: { value: TransferFormat; label: string; detail: string }[] = [
-  { value: "automatic", label: "Most Compatible (JPEG)", detail: "HEIC photos are sent as JPEG." },
-  { value: "original", label: "HEIC (Original Format)", detail: "HEIC photos are sent as stored, with the video of Live Photos." },
+export const TRANSFER_FORMAT_OPTIONS: { value: TransferFormat; label: string }[] = [
+  { value: "automatic", label: "Most Compatible (JPEG)" },
+  { value: "original", label: "HEIC (Original Format)" },
 ];
 
 export const PHOTO_FORMAT_LABEL = "Photo Format";
-// Mac has Download ▾ > Download Unmodified Original; the iPhone has no Download.
+// The desktop footer points to Download > Unmodified Original, the phone one to
+// the viewer's ••• menu; both exist only for edited items (#535, #578).
 export const PHOTO_FORMAT_FOOTER_MAC =
-  "For downloads and shares. Edits are always included — for the unedited photo use Download Unmodified Original.";
-export const PHOTO_FORMAT_FOOTER_IPHONE = "For sharing. Edits are always included.";
+  "Applies to downloads and shares. Edits are always included. To get the photo without edits, choose Download Unmodified Original.";
+export const PHOTO_FORMAT_FOOTER_IPHONE =
+  "Applies to sharing. Edits are always included. To get the photo without edits, open ••• > Download Unmodified Original.";

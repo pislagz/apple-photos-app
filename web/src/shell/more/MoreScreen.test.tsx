@@ -19,11 +19,11 @@ describe("More > Photo Format (#507, #512)", () => {
     expect(screen.getByRole("radiogroup", { name: "Photo Format" })).toBeInTheDocument();
     expect(screen.getByRole("radio", { name: "Most Compatible (JPEG)" })).toHaveAttribute("aria-checked", "true");
     expect(screen.getByRole("radio", { name: "HEIC (Original Format)" })).toHaveAttribute("aria-checked", "false");
-    expect(screen.getByText("For sharing. Edits are always included.")).toBeInTheDocument();
+    expect(screen.getByText("Applies to sharing. Edits are always included. To get the photo without edits, open ••• > Download Unmodified Original.")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("radio", { name: "HEIC (Original Format)" }));
     expect(localStorage.getItem("photos-viewer:transfer-format")).toBe("original");
     expect(screen.getByRole("radio", { name: "HEIC (Original Format)" })).toHaveAttribute("aria-checked", "true");
-    expect(screen.getByText("For sharing. Edits are always included.")).toBeInTheDocument();
+    expect(screen.getByText("Applies to sharing. Edits are always included. To get the photo without edits, open ••• > Download Unmodified Original.")).toBeInTheDocument();
     expect(screen.queryByText("Transfer Format")).toBeNull();
     expect(screen.queryByRole("switch")).toBeNull();
     expect(screen.queryByText("Download as ZIP")).toBeNull();

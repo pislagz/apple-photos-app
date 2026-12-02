@@ -186,7 +186,7 @@ describe("MacAccountMenu Photo Format (#507, #512)", () => {
     expect(screen.getByRole("menuitemradio", { name: "Most Compatible (JPEG)" })).toHaveAttribute("aria-checked", "true");
     expect(screen.getByRole("menuitemradio", { name: "HEIC (Original Format)" })).toHaveAttribute("aria-checked", "false");
     expect(
-      screen.getByText("For downloads and shares. Edits are always included — for the unedited photo use Download Unmodified Original."),
+      screen.getByText("Applies to downloads and shares. Edits are always included. To get the photo without edits, choose Download Unmodified Original."),
     ).toBeInTheDocument();
     fireEvent.click(screen.getByRole("menuitemradio", { name: "HEIC (Original Format)" }));
     expect(localStorage.getItem("photos-viewer:transfer-format")).toBe("original");

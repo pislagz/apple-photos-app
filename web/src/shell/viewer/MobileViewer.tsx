@@ -3,6 +3,7 @@ import type { AssetListItem } from "../../api";
 import { assetAlt } from "../assetAlt";
 import { Icon, type IconName } from "../icons";
 import TransferHud from "../export/TransferHud";
+import { downloadItem } from "../export/downloadItem";
 import { useExport } from "../export/useExport";
 import { canCopyImage, copyAssetImage, copyAssetLink } from "./download";
 import { useViewerActions } from "./ViewerActionsContext";
@@ -473,6 +474,14 @@ export default function MobileViewer({ libraryId, items, index, onIndexChange, o
       label: "Download",
       icon: "download",
       run: () => void exportFlow.share([item]),
+    });
+  }
+  // #578: same rule as desktop (#535): only an edited item has a different original.
+  if (detail?.has_edited && !detail.original_outside_library) {
+    moreRows.push({
+      label: "Download Unmodified Original",
+      icon: "download",
+      run: () => void downloadItem(libraryId, item, { unmodified: true }).catch(() => {}),
     });
   }
   if (fromOtherView && actions.showInLibrary) {

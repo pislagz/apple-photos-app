@@ -232,6 +232,29 @@ export default function MacAccountMenu({
     fn();
   };
 
+  // #578: keep a submenu inside the window: cap its height (it scrolls inside),
+  // slide it up if it would pass the bottom edge, and flip it to the left of
+  // the parent when there is no room on the right.
+  const fitSubmenu = (el: HTMLDivElement | null) => {
+    if (!el) return;
+    const margin = 8;
+    el.style.maxHeight = `${window.innerHeight - 2 * margin}px`;
+    el.style.top = "";
+    el.style.left = "";
+    el.style.right = "";
+    el.style.overflowY = el.scrollHeight > el.clientHeight ? "auto" : "";
+    const box = el.getBoundingClientRect();
+    if (box.right > window.innerWidth - margin) {
+      el.style.left = "auto";
+      el.style.right = "calc(100% + 2px)";
+    }
+    if (box.bottom > window.innerHeight - margin) {
+      el.style.top = `${-5 - (box.bottom - (window.innerHeight - margin))}px`;
+    }
+    const moved = el.getBoundingClientRect();
+    if (moved.top < margin) el.style.top = `${parseFloat(el.style.top || "-5") + (margin - moved.top)}px`;
+  };
+
   const submenuParent = (key: SubmenuKey, label: string, children: ReactNode) => (
     <div
       role="none"
@@ -259,6 +282,7 @@ export default function MacAccountMenu({
           aria-label={label}
           data-submenu={key}
           className="mac-menu mac-menu--sub"
+          ref={fitSubmenu}
           onKeyDown={onMenuKeyDown}
           onMouseEnter={() => {
             // The pointer made it into the submenu: cancel any pending switch.

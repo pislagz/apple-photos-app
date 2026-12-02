@@ -183,7 +183,7 @@ test.describe("iPhone: Share only", () => {
     await page.getByRole("navigation", { name: "Primary" }).getByRole("button", { name: "More" }).click();
     const group = page.getByRole("radiogroup", { name: "Photo Format" });
     await expect(group.getByRole("radio", { name: "Most Compatible (JPEG)" })).toHaveAttribute("aria-checked", "true");
-    await expect(page.getByText("For sharing. Edits are always included.")).toBeVisible();
+    await expect(page.getByText("Applies to sharing. Edits are always included. To get the photo without edits, open ••• > Download Unmodified Original.")).toBeVisible();
     await group.evaluate((el) => el.scrollIntoView({ block: "center" }));
     await page.screenshot({ path: `${SHOTS}/iphone-light-4-more-photo-format.png` });
     await expect(page.getByRole("switch", { name: "Download as ZIP" })).toHaveCount(0);
@@ -352,7 +352,7 @@ test.describe("Mac: Share + Download ▾", () => {
     await expect(page.getByRole("menuitemradio", { name: "Most Compatible (JPEG)" })).toHaveAttribute("aria-checked", "true");
     await expect(page.getByRole("menuitemradio", { name: "HEIC (Original Format)" })).toBeVisible();
     await expect(page.getByRole("menuitemcheckbox", { name: "Download as ZIP" })).toHaveCount(0);
-    await expect(page.getByText("For downloads and shares. Edits are always included — for the unedited photo use Download Unmodified Original.")).toBeVisible();
+    await expect(page.getByText("Applies to downloads and shares. Edits are always included. To get the photo without edits, choose Download Unmodified Original.")).toBeVisible();
     await page.screenshot({ path: `${SHOTS}/mac-light-3-account-photo-format.png`, clip: { x: 0, y: 500, width: 520, height: 400 } });
     await page.getByRole("menuitemradio", { name: "HEIC (Original Format)" }).click();
     expect(await page.evaluate(() => localStorage.getItem("photos-viewer:transfer-format"))).toBe("original");

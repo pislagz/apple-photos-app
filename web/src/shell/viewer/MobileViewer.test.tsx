@@ -560,6 +560,17 @@ describe("MobileViewer", () => {
       expect(screen.queryByRole("menu")).toBeNull();
     });
 
+    it("Download Unmodified Original shows for edited items only (#578)", async () => {
+      mockDetail({ a1: makeDetail("a1", { has_edited: true }) });
+      const menu = openMenu();
+      await waitFor(() => expect(labels(menu)).toContain("Download Unmodified Original"));
+      cleanup();
+      mockDetail({ a1: makeDetail("a1") });
+      const plain = openMenu();
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(labels(plain)).not.toContain("Download Unmodified Original");
+    });
+
     it("Copy Photo shows only where clipboard images work, and writes a PNG item", async () => {
       mockDetail({ a1: makeDetail("a1") });
       expect(labels(openMenu())).not.toContain("Copy Photo");
