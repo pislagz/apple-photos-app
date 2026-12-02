@@ -35,8 +35,26 @@ describe("useActiveLibrary", () => {
     expect(result.current.activeLibraryId).toBe(2);
   });
 
+  it("opens the default library on a fresh start, and after being away (#553)", () => {
+    const withDefault = { ...ME, default_library_id: 2 };
+    expect(renderHook(() => useActiveLibrary(withDefault)).result.current.activeLibraryId).toBe(2);
+
+    window.localStorage.setItem("photos-viewer:active-library:alice", "1");
+    window.localStorage.setItem("photos-viewer:active-library:alice:at", String(Date.now() - 31 * 60 * 1000));
+    expect(renderHook(() => useActiveLibrary(withDefault)).result.current.activeLibraryId).toBe(2);
+
+    window.localStorage.setItem("photos-viewer:active-library:alice:at", String(Date.now() - 60 * 1000));
+    expect(renderHook(() => useActiveLibrary(withDefault)).result.current.activeLibraryId).toBe(1);
+  });
+
+  it("ignores a default the user can no longer see (#553)", () => {
+    const { result } = renderHook(() => useActiveLibrary({ ...ME, default_library_id: 99 }));
+    expect(result.current.activeLibraryId).toBe(1);
+  });
+
   it("reads a previously stored id on mount", () => {
     window.localStorage.setItem("photos-viewer:active-library:alice", "2");
+    window.localStorage.setItem("photos-viewer:active-library:alice:at", String(Date.now()));
     const { result } = renderHook(() => useActiveLibrary(ME));
     expect(result.current.activeLibraryId).toBe(2);
     expect(result.current.activeLibrary?.display_name).toBe("Travel");
@@ -44,6 +62,7 @@ describe("useActiveLibrary", () => {
 
   it("falls back to the first library when the stored id is no longer assigned", () => {
     window.localStorage.setItem("photos-viewer:active-library:alice", "99");
+    window.localStorage.setItem("photos-viewer:active-library:alice:at", String(Date.now()));
     const { result } = renderHook(() => useActiveLibrary(ME));
     expect(result.current.activeLibraryId).toBe(1);
   });

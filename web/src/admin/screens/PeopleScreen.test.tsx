@@ -125,6 +125,35 @@ describe("PeopleScreen", () => {
     expect(JSON.parse(calls("PATCH")[0][1]!.body as string)).toEqual({ show_on_profiles: false });
   });
 
+  it("#553: sets a default library, offering only the libraries that person can see", async () => {
+    const travel = { ...LIBRARY, id: 11, display_name: "Travel" };
+    const other = { ...LIBRARY, id: 12, display_name: "Work" };
+    const { calls } = setup(
+      (url, init) => {
+        if (url === "/api/admin/users/bob" && init?.method === "PATCH") return { ...USER_B, default_library_id: 11 };
+      },
+      {
+        users: [USER_A, { ...USER_B, default_library_id: 10 }],
+        libraries: [LIBRARY, travel, other],
+        assignments: { "1": [10], "2": [10, 11] },
+      },
+    );
+    await openPerson("bob");
+    const select = screen.getByRole("combobox", { name: "Default library for bob" }) as HTMLSelectElement;
+    expect(select.value).toBe("10");
+    expect(within(select).getAllByRole("option").map((o) => o.textContent)).toEqual(["Family", "Travel"]);
+    fireEvent.change(select, { target: { value: "11" } });
+    await waitFor(() => expect(calls("PATCH")).toHaveLength(1));
+    expect(JSON.parse(calls("PATCH")[0][1]!.body as string)).toEqual({ default_library_id: 11 });
+  });
+
+  it("#553: a person with one library shows it as the automatic default, no picker", async () => {
+    setup();
+    await openPerson("alice");
+    expect(screen.queryByRole("combobox", { name: /Default library/ })).toBeNull();
+    expect(screen.getByText(/only library, so it opens automatically/)).toBeInTheDocument();
+  });
+
   it("#519: removes a password only after confirming, and a passwordless person offers Set Password", async () => {
     const { calls } = setup((url, init) => {
       if (url === "/api/admin/users/bob" && init?.method === "PATCH") return { ...USER_B, has_password: false };

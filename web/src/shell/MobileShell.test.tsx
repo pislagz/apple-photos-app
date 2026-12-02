@@ -284,12 +284,50 @@ describe("MobileShell More tab", () => {
     fireEvent.click(screen.getByRole("button", { name: "More" }));
 
     const switcher = container.querySelector(".more-screen__library-switcher");
-    const select = switcher?.querySelector("select") as HTMLSelectElement;
-    expect(select).toBeInTheDocument();
     expect(switcher?.parentElement?.lastElementChild).toBe(switcher);
 
-    fireEvent.change(select, { target: { value: "2" } });
+    // #553: a native-style menu, not a <select>: tick on the current library,
+    // "Default" on the one the app opens first.
+    expect(switcher?.querySelector("select")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Library switcher" }));
+    const menu = screen.getByRole("menu", { name: "Library" });
+    const family = within(menu).getByRole("menuitemradio", { name: /Family/ });
+    expect(family).toHaveAttribute("aria-checked", "true");
+    expect(family).toHaveTextContent("Default");
+    expect(within(menu).getByRole("menuitemradio", { name: /Travel/ })).toHaveAttribute("aria-checked", "false");
+
+    fireEvent.click(within(menu).getByRole("menuitemradio", { name: /Travel/ }));
     expect(onActiveLibraryChange).toHaveBeenCalledWith(2);
+    expect(screen.queryByRole("menu", { name: "Library" })).toBeNull();
+  });
+
+  it("makes the current library the default from the switcher, and from the Default library list (#553)", async () => {
+    const fetchMock = mockFetch((url, init) => {
+      if (url === "/api/me/default-library" && init?.method === "PUT") return noContentResponse();
+      return undefined;
+    });
+    const twoLibraries = {
+      ...ME_RESPONSE,
+      default_library_id: 1,
+      libraries: [{ id: 1, display_name: "Family" }, { id: 2, display_name: "Travel" }],
+    };
+    const onMeChanged = vi.fn();
+    render(
+      <MobileShell me={twoLibraries} activeLibraryId={2} onActiveLibraryChange={() => {}} onLogout={() => {}} onMeChanged={onMeChanged} />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "More" }));
+
+    const list = screen.getByRole("radiogroup", { name: "Default library" });
+    expect(within(list).getByRole("radio", { name: "Family" })).toHaveAttribute("aria-checked", "true");
+
+    fireEvent.click(screen.getByRole("button", { name: "Library switcher" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: /Make “Travel” Default/ }));
+    await waitFor(() => expect(onMeChanged).toHaveBeenCalledTimes(1));
+    const put = fetchMock.mock.calls.find(([url]) => url === "/api/me/default-library");
+    expect(JSON.parse(put?.[1]?.body as string)).toEqual({ library_id: 2 });
+
+    fireEvent.click(within(list).getByRole("radio", { name: "Travel" }));
+    await waitFor(() => expect(onMeChanged).toHaveBeenCalledTimes(2));
   });
 
   it("gives People, Places, and each media type their own pushed screen reachable from More", async () => {

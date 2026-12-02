@@ -90,7 +90,7 @@ describe("DesktopShell layout", () => {
     );
 
     fireEvent.click(await screen.findByRole("button", { name: "Account menu" }));
-    fireEvent.click(screen.getByRole("menuitem", { name: /Library/ }));
+    fireEvent.click(screen.getByRole("menuitem", { name: /^Library/ }));
     expect(screen.getByRole("menuitemradio", { name: "Family" })).toHaveAttribute("aria-checked", "true");
     fireEvent.click(screen.getByRole("menuitemradio", { name: "Travel" }));
     expect(onActiveLibraryChange).toHaveBeenCalledWith(2);

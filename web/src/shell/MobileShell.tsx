@@ -38,6 +38,7 @@ export default function MobileShell({
   onDeepLinkConsumed,
   onNoteDismissed,
   onAvatarChanged,
+  onMeChanged,
 }: {
   me: MeResponse;
   activeLibraryId?: number;
@@ -47,6 +48,7 @@ export default function MobileShell({
   onDeepLinkConsumed?: () => void;
   onNoteDismissed?: () => void;
   onAvatarChanged?: () => void;
+  onMeChanged?: () => void;
 }) {
   const [route, setRoute] = useState<MobileRoute>(() => parseMobileRoute(window.location.pathname));
   // Resets on every navigation (including browser back/forward into
@@ -146,6 +148,7 @@ export default function MobileShell({
           me={me}
           onLogout={onLogout}
           onAvatarChanged={onAvatarChanged}
+          onMeChanged={onMeChanged}
         />
       );
     }

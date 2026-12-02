@@ -232,6 +232,7 @@ def test_migration_19_flags_indexed_libraries_for_reindex(tmp_path):
         conn.execute("ALTER TABLE assets DROP COLUMN place_offline")  # D41
         conn.execute("ALTER TABLE users DROP COLUMN avatar_version")  # 26 (#256)
         conn.execute("ALTER TABLE users DROP COLUMN show_on_profiles")  # 31 (#519)
+        conn.execute("ALTER TABLE users DROP COLUMN default_library_id")  # 33 (#553)
         conn.execute("ALTER TABLE assets DROP COLUMN is_syndicated")  # migration 27
         for column in (  # migration 28 (#461)
             "indexed_identity",
@@ -406,6 +407,7 @@ def test_migration_32_flags_indexed_libraries_for_reindex(tmp_path):
     conn = app_db.connect(tmp_path / "data")
     try:
         conn.execute("PRAGMA user_version = 32")
+        conn.execute("ALTER TABLE users DROP COLUMN default_library_id")  # 33 (#553)
         conn.execute(
             "INSERT INTO libraries (display_name, path, last_indexed_signature) VALUES ('A', 'a', 'sig')"
         )
@@ -419,6 +421,6 @@ def test_migration_32_flags_indexed_libraries_for_reindex(tmp_path):
             for r in conn.execute("SELECT * FROM libraries")
         }
         assert flags == {"A": 1, "B": 0}
-        assert conn.execute("PRAGMA user_version").fetchone()[0] == 33
+        assert conn.execute("PRAGMA user_version").fetchone()[0] == 34
     finally:
         conn.close()

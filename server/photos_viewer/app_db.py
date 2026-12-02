@@ -581,7 +581,35 @@ _MIGRATIONS: list[list[str]] = [
     [
         "UPDATE libraries SET reindex_needed = 1 WHERE last_indexed_signature IS NOT NULL",
     ],
+    # 33 (#553): a user's default ("main") library. NULL = none chosen; the
+    # effective default (`effective_default_library_id`) then falls back to
+    # the user's first remaining library, so unsharing or deleting the chosen
+    # one needs no cleanup. Users with exactly one library get it stored.
+    [
+        "ALTER TABLE users ADD COLUMN default_library_id INTEGER REFERENCES libraries(id) ON DELETE SET NULL",
+        """
+        UPDATE users SET default_library_id = (
+            SELECT library_id FROM library_assignments
+            WHERE user_id = users.id
+        ) WHERE (SELECT COUNT(*) FROM library_assignments WHERE user_id = users.id) = 1
+        """,
+    ],
 ]
+
+
+def effective_default_library_id(conn: sqlite3.Connection, user_id: int) -> int | None:
+    """The library the app opens for `user_id`: their chosen default while
+    they can still see it, else the first library they can see by name (the
+    same order as `/api/me`), else None."""
+    row = conn.execute(
+        "SELECT libraries.id FROM libraries "
+        "JOIN library_assignments ON library_assignments.library_id = libraries.id "
+        "WHERE library_assignments.user_id = ? "
+        "ORDER BY (libraries.id = (SELECT default_library_id FROM users WHERE id = ?)) DESC, "
+        "libraries.display_name LIMIT 1",
+        (user_id, user_id),
+    ).fetchone()
+    return row["id"] if row else None
 
 
 def data_dir_from_env() -> pathlib.Path:

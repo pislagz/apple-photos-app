@@ -85,6 +85,12 @@ export interface MeResponse {
   avatar_version?: number | null;
   // #519: false for a passwordless account (no Hidden, no password change).
   has_password?: boolean;
+  // #553: the library the app opens on a fresh start (chosen, else the first).
+  default_library_id?: number | null;
+}
+
+export function setDefaultLibrary(libraryId: number): Promise<void> {
+  return mutate<void>("PUT", "/api/me/default-library", { library_id: libraryId });
 }
 
 export function avatarUrl(username: string, version: number): string {

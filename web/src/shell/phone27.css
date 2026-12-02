@@ -453,10 +453,8 @@
   background: var(--color-pressed);
 }
 
-.shell--mobile .more-screen__library-switcher,
-.shell--mobile .more-screen__library-switcher select {
-  font-size: var(--font-size-subhead);
-  color: var(--color-label-secondary);
+.shell--mobile .library-switcher__row {
+  border-radius: var(--radius-26);
 }
 
 /* Search: a capsule field with no web focus ring (the caret and a slightly

@@ -154,6 +154,7 @@ export default function DesktopShell({
   onDeepLinkConsumed,
   onNoteDismissed,
   onAvatarChanged,
+  onMeChanged,
 }: {
   me: MeResponse;
   activeLibraryId?: number;
@@ -163,6 +164,7 @@ export default function DesktopShell({
   onDeepLinkConsumed?: () => void;
   onNoteDismissed?: () => void;
   onAvatarChanged?: () => void;
+  onMeChanged?: () => void;
 }) {
   const [view, setView] = useState<"library" | "hidden" | "album" | "people" | "map" | "albums">("library");
   // P2.1: the album (user album uuid or `smart:<slug>`) shown when view is "album".
@@ -521,6 +523,7 @@ export default function DesktopShell({
         </div>
         <MacAccountMenu
           onAvatarChanged={onAvatarChanged}
+          onMeChanged={onMeChanged}
           me={me}
           onLogout={onLogout}
           libraries={me.libraries}

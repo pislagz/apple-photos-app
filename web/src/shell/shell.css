@@ -1294,19 +1294,117 @@ html.has-app-height .shell--mobile {
 }
 
 .more-screen__library-switcher {
-  padding: var(--space-10) var(--space-16) var(--space-14);
-  text-align: center;
-  font-size: var(--font-size-subhead);
+  padding: 0 0 var(--space-14);
+}
+
+.library-switcher__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-10);
+  width: 100%;
+  min-height: 52px;
+  padding: var(--space-8) var(--space-16);
+  border: none;
+  border-radius: var(--radius-10);
+  background: var(--color-card);
+  font-size: var(--font-size-body-lg);
+  color: var(--color-label);
+  text-align: left;
+  cursor: default;
+}
+
+.library-switcher__title {
+  flex: 0 0 auto;
+}
+
+.library-switcher__value {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: right;
+  color: var(--color-label-secondary);
+}
+
+.library-switcher__chevron {
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
   color: var(--color-label-tertiary);
 }
 
-.more-screen__library-switcher select {
-  background: transparent;
+.library-switcher__scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  /* Clear of the floating tab bar, so the glass never blends into it. */
+  padding: 0 var(--space-16) calc(100px + env(safe-area-inset-bottom));
+}
+
+/* Glass card like the iOS Photos menus. */
+.library-switcher__menu {
+  width: min(320px, 100%);
+  padding: var(--space-8) 0;
+  border-radius: var(--radius-26);
+  background: var(--material-popover);
+  -webkit-backdrop-filter: var(--blur-glass);
+  backdrop-filter: var(--blur-glass);
+  box-shadow: var(--shadow-glass);
+}
+
+.library-switcher__item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 var(--space-18) 0 0;
   border: none;
-  font-size: var(--font-size-subhead);
+  background: transparent;
+  font-size: var(--font-size-body);
+  color: var(--color-label);
+  text-align: left;
+  cursor: default;
+}
+
+.library-switcher__item:active:not(:disabled) {
+  background: var(--color-pressed);
+}
+
+.library-switcher__item:disabled {
   color: var(--color-label-tertiary);
-  text-align: center;
-  text-align-last: center;
+}
+
+.library-switcher__item--action:not(:disabled) {
+  color: var(--accent);
+}
+
+.library-switcher__lead {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  flex: 0 0 auto;
+}
+
+.library-switcher__name {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.library-switcher__badge {
+  flex: 0 0 auto;
+  font-size: var(--font-size-subhead);
+  color: var(--color-label-secondary);
+}
+
+.library-switcher__separator {
+  height: 1px;
+  margin: var(--space-4) 0;
+  background: var(--color-separator);
 }
 
 
