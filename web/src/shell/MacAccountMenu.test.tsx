@@ -178,22 +178,25 @@ describe("MacAccountMenu (#292)", () => {
 });
 
 describe("MacAccountMenu Photo Format (#507, #512)", () => {
-  it("offers Most Compatible (JPEG) and HEIC (Original Format), saves the choice and closes the menu", () => {
+  it("offers Original (default) and Most Compatible, saves the choice and closes the menu", () => {
     localStorage.clear();
     setup();
     fireEvent.click(trigger());
     fireEvent.click(screen.getByRole("menuitem", { name: "Photo Format" }));
-    expect(screen.getByRole("menuitemradio", { name: "Most Compatible (JPEG)" })).toHaveAttribute("aria-checked", "true");
-    expect(screen.getByRole("menuitemradio", { name: "HEIC (Original Format)" })).toHaveAttribute("aria-checked", "false");
+    expect(screen.getAllByRole("menuitemradio")).toHaveLength(2);
+    expect(screen.getByRole("menuitemradio", { name: "Original" })).toHaveAttribute("aria-checked", "true");
+    expect(screen.getByRole("menuitemradio", { name: "Most Compatible" })).toHaveAttribute("aria-checked", "false");
+    expect(screen.getByText("Original: The photo as you see it in Photos, in its own format.")).toBeInTheDocument();
+    expect(screen.getByText("Most Compatible: Always JPEG.")).toBeInTheDocument();
     expect(
-      screen.getByText("For downloads and shares. Edits are always included — for the unedited photo use Download Unmodified Original."),
+      screen.getByText("Used when you download or share. Edits are included. On Mac, Download › Unmodified Original gets the photo without edits."),
     ).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("menuitemradio", { name: "HEIC (Original Format)" }));
-    expect(localStorage.getItem("photos-viewer:transfer-format")).toBe("original");
+    fireEvent.click(screen.getByRole("menuitemradio", { name: "Most Compatible" }));
+    expect(localStorage.getItem("photos-viewer:transfer-format")).toBe("automatic");
     expect(screen.queryByRole("menu", { name: "Account" })).toBeNull();
     fireEvent.click(trigger());
     fireEvent.click(screen.getByRole("menuitem", { name: "Photo Format" }));
-    expect(screen.getByRole("menuitemradio", { name: "HEIC (Original Format)" })).toHaveAttribute("aria-checked", "true");
+    expect(screen.getByRole("menuitemradio", { name: "Most Compatible" })).toHaveAttribute("aria-checked", "true");
     localStorage.clear();
   });
 });

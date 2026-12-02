@@ -22,6 +22,7 @@ afterEach(() => {
 
 describe("downloadItem (Mac Download of one item)", () => {
   it("Most Compatible downloads a HEIC as JPEG, with the download marker and the edited version", async () => {
+    setTransferFormat("automatic");
     mockFetch(() => ({ has_edited: true }));
     await downloadItem(1, heic);
     expect(hrefs).toHaveLength(1);
@@ -31,10 +32,17 @@ describe("downloadItem (Mac Download of one item)", () => {
     expect(hrefs[0]).toContain("format=jpeg");
   });
 
-  it("HEIC downloads the stored file", async () => {
-    setTransferFormat("original");
+  it("Original (the default) downloads the stored file", async () => {
     mockFetch(() => ({ has_edited: false }));
     await downloadItem(1, heic);
+    expect(hrefs[0]).not.toContain("format=jpeg");
+    expect(hrefs[0]).not.toContain("version=edited");
+  });
+
+  it("Original of an edited photo asks for Photos' edited render, unconverted (#552)", async () => {
+    mockFetch(() => ({ has_edited: true }));
+    await downloadItem(1, heic);
+    expect(hrefs[0]).toContain("version=edited");
     expect(hrefs[0]).not.toContain("format=jpeg");
   });
 
@@ -53,8 +61,9 @@ describe("downloadItem (Mac Download of one item)", () => {
     expect(hrefs.every((href) => !href.includes("format=jpeg"))).toBe(true);
   });
 
-  it("a Live Photo brings its video with HEIC, not with Automatic", async () => {
+  it("a Live Photo brings its video with Original, not with Most Compatible", async () => {
     mockFetch(() => ({ has_edited: false }));
+    setTransferFormat("automatic");
     await downloadItem(1, live);
     expect(hrefs).toHaveLength(1);
     setTransferFormat("original");

@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { AssetListItem } from "../../api";
 import { getThumb, mockFetch, queryThumb } from "../../testHelpers";
 import MobileLibrary from "./MobileLibrary";
+import { setTransferFormat } from "../export/transferFormat";
 import { useFakeLayout } from "../../testLayout";
 
 // Virtualized grids need a sized viewport; jsdom has none (#88).
@@ -860,6 +861,7 @@ describe("MobileLibrary", () => {
   });
 
   it("Share of one item downloads nothing and makes no ZIP request; Share is the only way out (#507)", async () => {
+    setTransferFormat("automatic");
     const items = [{ ...makeItem("a1", "2024-05-10T10:00:00"), is_heic: true }];
     const fetchMock = mockLibraryFetch(items, (url) => {
       if (url.startsWith("/api/libraries/1/original/")) return new Response("x", { headers: { "content-type": "image/jpeg" } });

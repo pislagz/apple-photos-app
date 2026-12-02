@@ -1,9 +1,11 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AssetDetailResponse, AssetListItem } from "../../api";
 import { jsonResponse, mockFetch } from "../../testHelpers";
 import DesktopLibrary from "./DesktopLibrary";
+import { setTransferFormat } from "../export/transferFormat";
 import { useFakeLayout } from "../../testLayout";
+import { setSharedLibraries } from "../viewer/librarySharing";
 
 // Virtualized grids need a sized viewport; jsdom has none (#88).
 // 912 px at the default 150 px edge (2 px gap) is exactly 6 columns, which these key-move tests assume.
@@ -27,6 +29,7 @@ function makeItem(id: string, date: string, overrides: Partial<AssetListItem> = 
 afterEach(() => {
   delete (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView;
   vi.unstubAllGlobals();
+  localStorage.clear();
 });
 
 // Mirrors the server's `/summary` buckets (oldest first, up to 5 key photos).
@@ -81,6 +84,9 @@ const SLOW_WAIT = { timeout: 12000 };
 // able to finish inside it, so the 5 s vitest default would cut them off on a
 // starved CPU (#465). Last resort: the work is a real 300-cell render, not a sleep.
 const SLOW_TEST = 30000;
+
+// #552: Copy Link shows only for a shared library; most tests want it on.
+beforeEach(() => setSharedLibraries([1]));
 
 describe("DesktopLibrary", () => {
   it("renders thumbnails from the thumb endpoint and never requests an original or /hidden", async () => {
@@ -871,6 +877,21 @@ describe("DesktopLibrary", () => {
     vi.unstubAllGlobals();
   });
 
+  it("right-click's menu has no Copy Link when the library is not shared (#552)", async () => {
+    setSharedLibraries([]);
+    const items = [makeItem("a1", "2024-05-10T10:00:00")];
+    mockFetch((url) => {
+      if (url.startsWith("/api/libraries/1/assets?")) return { items: [...items].reverse(), next_cursor: null };
+      throw new Error(`unexpected request: ${url}`);
+    });
+    const { container } = render(<DesktopLibrary libraryId={1} />);
+    await screen.findAllByRole("img");
+    fireEvent.contextMenu(cells(container)[0]);
+    const menu = await screen.findByTestId("context-menu");
+    expect(within(menu).queryByText("Copy Link")).toBeNull();
+    expect(within(menu).getByText("Download")).toBeInTheDocument();
+  });
+
   it("right-click hides Download Unmodified Original for an unedited photo and shows it for an edited one (#535)", async () => {
     const items = [makeItem("a1", "2024-05-10T10:00:00"), makeItem("a2", "2024-05-11T10:00:00")];
     mockFetch((url) => {
@@ -1019,7 +1040,8 @@ describe("DesktopLibrary", () => {
         expect(screen.queryByRole("alertdialog")).toBeNull();
       });
 
-      it("the ZIP follows Transfer Format: Automatic is JPEG, Keep Originals is native, Unmodified Original is native", async () => {
+      it("the ZIP follows Photo Format: Most Compatible is JPEG, Unmodified Original is native", async () => {
+        setTransferFormat("automatic");
         const fetchMock = await selectTwo(ticket);
         vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
         const formats = () =>

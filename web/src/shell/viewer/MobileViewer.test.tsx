@@ -2,11 +2,12 @@ import { readFileSync } from "node:fs";
 import { Profiler } from "react";
 import { join } from "node:path";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AssetDetailResponse, AssetListItem } from "../../api";
 import { mockFetch } from "../../testHelpers";
 import MobileViewer from "./MobileViewer";
 import { ViewerActionsContext } from "./ViewerActionsContext";
+import { setSharedLibraries } from "./librarySharing";
 
 function makeItem(id: string, overrides: Partial<AssetListItem> = {}): AssetListItem {
   return {
@@ -95,6 +96,9 @@ function stubMatchMedia(reduce: boolean) {
     removeEventListener() {},
   }));
 }
+
+// #552: Copy Link shows only for a shared library; most tests want it on.
+beforeEach(() => setSharedLibraries([1]));
 
 describe("MobileViewer", () => {
   it("shows the preview thumb first and requests the original only after zooming in", async () => {
@@ -558,6 +562,21 @@ describe("MobileViewer", () => {
       fireEvent.click(screen.getByRole("menuitem", { name: "Copy Link" }));
       expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/library/1/photo/a1`);
       expect(screen.queryByRole("menu")).toBeNull();
+    });
+
+    it("hides Copy Link when the library is not shared with anyone else (#552)", () => {
+      setSharedLibraries([]);
+      mockDetail({ a1: makeDetail("a1") });
+      expect(labels(openMenu())).toEqual(["Info", "Download"]);
+    });
+
+    it("shows Copy Link again once the library becomes shared, without a reload (#552)", () => {
+      setSharedLibraries([]);
+      mockDetail({ a1: makeDetail("a1") });
+      openMenu();
+      expect(screen.queryByRole("menuitem", { name: "Copy Link" })).toBeNull();
+      act(() => setSharedLibraries([1]));
+      expect(screen.getByRole("menuitem", { name: "Copy Link" })).toBeInTheDocument();
     });
 
     it("Copy Photo shows only where clipboard images work, and writes a PNG item", async () => {

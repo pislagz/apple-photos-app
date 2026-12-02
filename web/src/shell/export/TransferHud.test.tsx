@@ -69,7 +69,8 @@ describe("iPhone share, no HUD when it is fast", () => {
     expect((share.mock.calls[0][0].files as File[]).map((file) => file.name)).toEqual(["IMG_1.HEIC"]);
   });
 
-  it("Automatic asks for JPEG of HEIC photos only; Keep Originals asks for the stored files", async () => {
+  it("Most Compatible asks for JPEG of HEIC photos only; Original asks for the stored files", async () => {
+    setTransferFormat("automatic");
     const fetchMock = stubServer();
     stubShare();
     render(<Harness />);

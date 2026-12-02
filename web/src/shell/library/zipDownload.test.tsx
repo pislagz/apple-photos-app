@@ -190,6 +190,7 @@ describe("Transfer Format and the HEIC fallback report (D50)", () => {
     const fetchMock = zipFetch({ total: 1024 });
     vi.stubGlobal("fetch", fetchMock);
     const { result } = renderHook(() => useZipDownload(1));
+    setTransferFormat("automatic");
     await act(async () => result.current.start(["a"]));
     setTransferFormat("original");
     await act(async () => result.current.start(["a"]));

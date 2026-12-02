@@ -3,6 +3,7 @@ import type { AssetListItem } from "../../api";
 import { assetAlt } from "../assetAlt";
 import { Icon } from "../icons";
 import { copyAssetLink } from "./download";
+import { useLibraryShared } from "./librarySharing";
 import DownloadMenu from "../export/DownloadMenu";
 import ProgressRing from "../export/ProgressRing";
 import TransferHud from "../export/TransferHud";
@@ -56,6 +57,7 @@ export default function DesktopViewer({ libraryId, items, index, onIndexChange, 
   const { zoomOut } = useZoomTransition({ rootRef, stageRef, item });
   const { closing, dismiss } = useDismiss(onCloseNow, zoomOut);
   const onClose = useCallback(() => dismiss(), [dismiss]);
+  const linkShared = useLibraryShared(libraryId);
   const { detail, failed: detailFailed } = useAssetDetailState(libraryId, item?.id ?? null);
   const lastTitle = useRef<ViewerTitle | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -381,9 +383,11 @@ export default function DesktopViewer({ libraryId, items, index, onIndexChange, 
             {title.secondary && <span className="desktop-viewer__title-secondary">{title.secondary}</span>}
           </div>
           <div className="desktop-viewer__topbar-right">
-            <button type="button" className="toolbar-button" onClick={handleCopyLink} aria-label="Copy Link">
-              <Icon name="link" size={16} />
-            </button>
+            {linkShared && (
+              <button type="button" className="toolbar-button" onClick={handleCopyLink} aria-label="Copy Link">
+                <Icon name="link" size={16} />
+              </button>
+            )}
             {transfer.caps.share && (
               <button
                 type="button"

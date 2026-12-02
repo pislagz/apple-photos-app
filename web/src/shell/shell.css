@@ -6350,6 +6350,15 @@ textarea,
   width: 100%;
   box-sizing: border-box;
 }
+.more-screen__choice-text {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+}
+.more-screen__choice-detail {
+  font-size: var(--font-size-caption);
+  color: var(--color-label-secondary);
+}
 .more-screen__check {
   color: var(--accent);
 }

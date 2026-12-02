@@ -2,10 +2,11 @@ import { readFileSync } from "node:fs";
 import { Profiler } from "react";
 import { join } from "node:path";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AssetDetailResponse, AssetListItem } from "../../api";
 import { mockFetch } from "../../testHelpers";
 import DesktopViewer from "./DesktopViewer";
+import { setSharedLibraries } from "./librarySharing";
 
 function makeItem(id: string, overrides: Partial<AssetListItem> = {}): AssetListItem {
   return {
@@ -73,6 +74,9 @@ function mockDetail(details: Record<string, AssetDetailResponse>) {
     throw new Error(`unexpected request: ${url}`);
   });
 }
+
+// #552: Copy Link shows only for a shared library; most tests want it on.
+beforeEach(() => setSharedLibraries([1]));
 
 describe("DesktopViewer", () => {
   it("shows the preview thumb first and requests the original only after a double-click zoom", async () => {
@@ -761,6 +765,14 @@ describe("DesktopViewer chrome (#211)", () => {
       expect(title).not.toContain("IMG_1234");
       expect(title).not.toContain("HEIC");
       expect(title).not.toContain("San Francisco");
+    });
+
+    it("has no Copy Link button when the library is not shared (#552)", () => {
+      setSharedLibraries([]);
+      mockDetail({ a1: makeDetail("a1"), a2: makeDetail("a2") });
+      open();
+      expect(screen.queryByRole("button", { name: "Copy Link" })).toBeNull();
+      expect(screen.getByRole("button", { name: "Download" })).toBeInTheDocument();
     });
 
     it("has every icon button named", () => {

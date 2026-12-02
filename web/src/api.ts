@@ -61,6 +61,8 @@ export interface LibrarySummary {
   // The latest update that changed visible photos, until this user dismisses
   // it. Counts never include Hidden photos.
   updated_note?: UpdatedNote | null;
+  // #552: another enabled user can see this library (Copy Link is useful).
+  shared?: boolean;
 }
 
 export interface UpdatedNote {

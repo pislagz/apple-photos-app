@@ -14,16 +14,22 @@ function setup() {
 beforeEach(() => localStorage.clear());
 
 describe("More > Photo Format (#507, #512)", () => {
-  it("lists Most Compatible (JPEG) (selected) and HEIC (Original Format), saves the choice, and has no ZIP switch", () => {
+  it("lists Original (selected, the default) and Most Compatible, saves the choice, and has no ZIP switch", () => {
     setup();
     expect(screen.getByRole("radiogroup", { name: "Photo Format" })).toBeInTheDocument();
-    expect(screen.getByRole("radio", { name: "Most Compatible (JPEG)" })).toHaveAttribute("aria-checked", "true");
-    expect(screen.getByRole("radio", { name: "HEIC (Original Format)" })).toHaveAttribute("aria-checked", "false");
-    expect(screen.getByText("For sharing. Edits are always included.")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("radio", { name: "HEIC (Original Format)" }));
-    expect(localStorage.getItem("photos-viewer:transfer-format")).toBe("original");
-    expect(screen.getByRole("radio", { name: "HEIC (Original Format)" })).toHaveAttribute("aria-checked", "true");
-    expect(screen.getByText("For sharing. Edits are always included.")).toBeInTheDocument();
+    expect(screen.getAllByRole("radio")).toHaveLength(2);
+    expect(screen.getByRole("radio", { name: "Original" })).toHaveAttribute("aria-checked", "true");
+    expect(screen.getByRole("radio", { name: "Most Compatible" })).toHaveAttribute("aria-checked", "false");
+    expect(screen.getByText("The photo as you see it in Photos, in its own format.")).toBeInTheDocument();
+    expect(screen.getByText("Always JPEG.")).toBeInTheDocument();
+    const footer = "Used when you download or share. Edits are included.";
+    expect(screen.getByText(footer)).toBeInTheDocument();
+    expect(screen.queryByText(/Unmodified Original/)).toBeNull();
+    expect(screen.queryByText(/always included/i)).toBeNull();
+    fireEvent.click(screen.getByRole("radio", { name: "Most Compatible" }));
+    expect(localStorage.getItem("photos-viewer:transfer-format")).toBe("automatic");
+    expect(screen.getByRole("radio", { name: "Most Compatible" })).toHaveAttribute("aria-checked", "true");
+    expect(screen.getByText(footer)).toBeInTheDocument();
     expect(screen.queryByText("Transfer Format")).toBeNull();
     expect(screen.queryByRole("switch")).toBeNull();
     expect(screen.queryByText("Download as ZIP")).toBeNull();

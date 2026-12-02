@@ -162,6 +162,9 @@ class LibrarySummary(BaseModel):
     updating_reason: str | None = None
     # "Library updated" banner: set until this user dismisses that run.
     updated_note: UpdatedNote | None = None
+    # #552: at least one other enabled user is assigned this library. An in-app
+    # photo link only works for such a user, so the UI offers Copy Link only then.
+    shared: bool = False
 
 
 class MeResponse(BaseModel):
@@ -223,6 +226,12 @@ def _library_summary(
         updating=updating,
         updating_reason=reason,
         updated_note=note,
+        shared=db.execute(
+            "SELECT 1 FROM library_assignments a JOIN users u ON u.id = a.user_id "
+            "WHERE a.library_id = ? AND a.user_id != ? AND u.disabled = 0 LIMIT 1",
+            (row["id"], user_id),
+        ).fetchone()
+        is not None,
     )
 
 

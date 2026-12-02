@@ -13,6 +13,7 @@ import { Icon } from "../icons";
 import ZoomSlider from "../ZoomSlider";
 import { createPinchSession, listenTrackpadPinch, pinchDirection } from "../trackpadPinch";
 import { copyAssetLink } from "../viewer/download";
+import { useLibraryShared } from "../viewer/librarySharing";
 import DownloadMenu from "../export/DownloadMenu";
 import ProgressRing from "../export/ProgressRing";
 import TransferHud from "../export/TransferHud";
@@ -182,6 +183,7 @@ export default function DesktopLibrary({
   subtitle?: string;
   toolbarSlot?: HTMLElement | null;
 }) {
+  const linkShared = useLibraryShared(libraryId);
   const [switchedView, setView] = useState<ViewKey>(initialView ?? "all");
   const view = fixedView ?? switchedView;
   const segmentRef = useSlidingPill<HTMLDivElement>(view, fixedView === undefined);
@@ -1363,16 +1365,18 @@ export default function DesktopLibrary({
               Export to Folder…
             </button>
           )}
-          <button
-            type="button"
-            role="menuitem"
-            onClick={() => {
-              void copyAssetLink(libraryId, contextMenu.id);
-              setContextMenu(null);
-            }}
-          >
-            Copy Link
-          </button>
+          {linkShared && (
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                void copyAssetLink(libraryId, contextMenu.id);
+                setContextMenu(null);
+              }}
+            >
+              Copy Link
+            </button>
+          )}
         </div>
       )}
     </div>

@@ -120,6 +120,7 @@ def test_me_lists_only_assigned_libraries(tmp_path):
                 "updating": False,
                 "updating_reason": None,
                 "updated_note": None,
+                "shared": False,
             }
         ]
     finally:
@@ -1237,6 +1238,62 @@ def test_original_download_of_missing_edited_version_404s_and_writes_no_audit_ro
         conn.close()
 
 
+def _heic_bytes(color):
+    buffer = io.BytesIO()
+    Image.new("RGB", (32, 24), color=color).save(buffer, format="HEIF", quality=50)
+    return buffer.getvalue()
+
+
+def test_edited_heic_original_serves_path_edited_as_is_and_jpeg_converts(
+    tmp_path, monkeypatch
+):
+    # #552: Photo Format "Original" = the photo's own format with edits. The
+    # client asks version=edited; the server must send Photos' render untouched
+    # (HEIC stays HEIC). "Most Compatible" asks format=jpeg: JPEG, edits in.
+    monkeypatch.setattr(media.shutil, "which", lambda _name: None)
+    conn, client = _client(tmp_path)
+    try:
+        library_path = tmp_path / "L1.photoslibrary"
+        originals = library_path / "originals"
+        originals.mkdir(parents=True)
+        original_path = originals / "a.heic"
+        original_path.write_bytes(_heic_bytes((10, 20, 30)))
+        edited_bytes = _heic_bytes((200, 60, 10))
+        edited_path = originals / "a_edited.heic"
+        edited_path.write_bytes(edited_bytes)
+        user_id = _create_user(conn, "alice")
+        library_id = _create_library(conn, "L1", path=library_path)
+        _assign(conn, user_id, library_id)
+        _insert_asset(
+            conn,
+            library_id,
+            "a",
+            filename="a.heic",
+            path_original=str(original_path),
+            path_edited=str(edited_path),
+        )
+        _login(client, "alice")
+
+        native = client.get(
+            f"/api/libraries/{library_id}/original/a",
+            params={"version": "edited", "download": "1"},
+        )
+        assert native.status_code == 200
+        assert native.content == edited_bytes
+        assert native.headers["content-type"] in ("image/heic", "image/heif")
+        assert ".heic" in native.headers["content-disposition"].lower()
+
+        jpeg = client.get(
+            f"/api/libraries/{library_id}/original/a",
+            params={"version": "edited", "format": "jpeg", "download": "1"},
+        )
+        assert jpeg.status_code == 200
+        assert jpeg.headers["content-type"] == "image/jpeg"
+        assert _dominant_channel(jpeg.content) == "r"  # the edit, not the original
+    finally:
+        conn.close()
+
+
 def test_original_format_jpeg_download_writes_an_audit_row(tmp_path, monkeypatch):
     monkeypatch.setattr(media.shutil, "which", lambda _name: None)
     conn, client = _client(tmp_path)
@@ -2030,5 +2087,33 @@ def test_hidden_routes_404_when_hidden_is_off_for_the_library(tmp_path, monkeypa
         conn.execute("UPDATE libraries SET utilities_hidden = 1, utilities_enabled = 0")
         conn.commit()
         assert client.get(f"{base}/hidden").status_code == 404
+    finally:
+        conn.close()
+
+
+def test_me_marks_a_library_shared_only_with_another_enabled_user(tmp_path):
+    conn, client = _client(tmp_path)
+    try:
+        alice = _create_user(conn, "alice")
+        bob = _create_user(conn, "bob")
+        solo = _create_library(conn, "Solo", path=tmp_path / "S.photoslibrary")
+        duo = _create_library(conn, "Duo", path=tmp_path / "D.photoslibrary")
+        _assign(conn, alice, solo)
+        _assign(conn, alice, duo)
+        _assign(conn, bob, duo)
+        _login(client, "alice")
+
+        def shared():
+            libs = client.get("/api/me").json()["libraries"]
+            return {lib["display_name"]: lib["shared"] for lib in libs}
+
+        assert shared() == {"Duo": True, "Solo": False}
+        conn.execute("UPDATE users SET disabled = 1 WHERE id = ?", (bob,))
+        conn.commit()
+        assert shared() == {"Duo": False, "Solo": False}
+        conn.execute("UPDATE users SET disabled = 0 WHERE id = ?", (bob,))
+        conn.execute("DELETE FROM library_assignments WHERE user_id = ?", (bob,))
+        conn.commit()
+        assert shared() == {"Duo": False, "Solo": False}
     finally:
         conn.close()

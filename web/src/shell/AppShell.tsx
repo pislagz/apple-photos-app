@@ -20,6 +20,7 @@ import LoginScreen, { type LoginError } from "./LoginScreen";
 import ProfilePicker from "./ProfilePicker";
 import MobileShell from "./MobileShell";
 import { parsePhotoPath } from "./route";
+import { setSharedLibraries } from "./viewer/librarySharing";
 import { PlaceInfoContext } from "./PlaceInfoContext";
 import SetupScreen from "./SetupScreen";
 import { isStandalone, useLayout } from "./useLayout";
@@ -60,6 +61,27 @@ export default function AppShell() {
     }
     if (activeLibraryId !== deepLink.libraryId) setActiveLibraryId(deepLink.libraryId);
   }, [deepLink, me, activeLibraryId, setActiveLibraryId]);
+
+  // #552: Copy Link follows which libraries are shared with someone else.
+  useEffect(() => {
+    setSharedLibraries(me ? me.libraries.filter((library) => library.shared).map((library) => library.id) : []);
+  }, [me]);
+
+  // Sharing changes in Admin > Libraries; pick them up when the user returns to
+  // the tab. A failed fetch keeps what is shown (it must not sign anyone out).
+  useEffect(() => {
+    if (status !== "authenticated") return;
+    const refreshQuietly = () => {
+      if (document.visibilityState === "hidden") return;
+      getMe().then(setMe, () => {});
+    };
+    document.addEventListener("visibilitychange", refreshQuietly);
+    window.addEventListener("focus", refreshQuietly);
+    return () => {
+      document.removeEventListener("visibilitychange", refreshQuietly);
+      window.removeEventListener("focus", refreshQuietly);
+    };
+  }, [status]);
 
   const refreshMe = useCallback(async () => {
     try {

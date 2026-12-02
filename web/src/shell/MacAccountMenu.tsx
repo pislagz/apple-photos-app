@@ -344,6 +344,11 @@ export default function MacAccountMenu({
                   </div>
                 ))}
                 <div role="separator" className="mac-menu__separator" />
+                {TRANSFER_FORMAT_OPTIONS.map((option) => (
+                  <p key={option.value} className="mac-menu__caption">
+                    {option.label}: {option.detail}
+                  </p>
+                ))}
                 <p className="mac-menu__caption">{PHOTO_FORMAT_FOOTER_MAC}</p>
               </>,
             )}
