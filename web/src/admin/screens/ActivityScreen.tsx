@@ -1,3 +1,4 @@
+import PlainSelect from "../ui/PlainSelect";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { type AccessMatrixResponse, type AuditLogEntry, auditLogCsvUrl, readAccessMatrix, readAuditLog } from "../api";
 import InfoButton from "../../help/InfoButton";
@@ -172,22 +173,21 @@ export default function ActivityScreen() {
           label="Person"
           info={<InfoButton helpKey="activityFilters" name="filters" />}
           control={
-            <select className="admin-input" aria-label="Person" value={userId} onChange={(e) => setUserId(e.target.value)}>
+            <PlainSelect aria-label="Person" value={userId} onChange={(e) => setUserId(e.target.value)}>
               <option value="">Everyone</option>
               {people.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.username}
                 </option>
               ))}
-            </select>
+            </PlainSelect>
           }
         />
         <Row
           size="touch"
           label="Library"
           control={
-            <select
-              className="admin-input"
+            <PlainSelect
               aria-label="Library"
               value={libraryId}
               onChange={(e) => setLibraryId(e.target.value)}
@@ -198,7 +198,7 @@ export default function ActivityScreen() {
                   {l.display_name}
                 </option>
               ))}
-            </select>
+            </PlainSelect>
           }
         />
         <Row

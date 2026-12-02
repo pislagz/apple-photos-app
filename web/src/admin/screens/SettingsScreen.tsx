@@ -1,3 +1,4 @@
+import PlainSelect from "../ui/PlainSelect";
 import { useEffect, useState } from "react";
 import InfoButton from "../../help/InfoButton";
 import type { HelpKey } from "../../help/adminHelp";
@@ -100,8 +101,7 @@ function ChoiceRow({
   return (
     <SettingRow label={label} help={help} name={name} extra={exact ? undefined : exactNote(kind, stored)}>
       {(run) => (
-        <select
-          className="admin-input"
+        <PlainSelect
           aria-label={label}
           value={shown.value}
           onChange={(event) => {
@@ -114,7 +114,7 @@ function ChoiceRow({
               {c.label}
             </option>
           ))}
-        </select>
+        </PlainSelect>
       )}
     </SettingRow>
   );
@@ -131,8 +131,7 @@ function KeepSignedInRow({ settings, save }: { settings: SettingsResponse; save:
   return (
     <SettingRow label="Keep me signed in box" help="keepSignedInMode" name="keep me signed in on the sign-in screen">
       {(run) => (
-        <select
-          className="admin-input"
+        <PlainSelect
           aria-label="Keep me signed in box"
           value={settings.keep_signed_in_mode}
           onChange={(event) => {
@@ -145,7 +144,7 @@ function KeepSignedInRow({ settings, save }: { settings: SettingsResponse; save:
               {c.label}
             </option>
           ))}
-        </select>
+        </PlainSelect>
       )}
     </SettingRow>
   );
@@ -171,8 +170,7 @@ function FamilyLoginRows() {
       {value.enabled && (
         <SettingRow label="Passwordless sign-in" help="passwordlessSignin" name="passwordless sign-in">
           {(run) => (
-            <select
-              className="admin-input"
+            <PlainSelect
               aria-label="Passwordless sign-in"
               value={value.passwordless_signin}
               onChange={(event) => {
@@ -182,7 +180,7 @@ function FamilyLoginRows() {
             >
               <option value="private">Only from private networks</option>
               <option value="anywhere">From anywhere</option>
-            </select>
+            </PlainSelect>
           )}
         </SettingRow>
       )}
@@ -199,8 +197,7 @@ function PictureQualityRow({ settings, save }: { settings: SettingsResponse; sav
   return (
     <SettingRow label="Picture quality" help="pictureQuality" name="picture quality" extra={note}>
       {(run) => (
-        <select
-          className="admin-input"
+        <PlainSelect
           aria-label="Picture quality"
           value={shown.label}
           onChange={(event) => {
@@ -214,7 +211,7 @@ function PictureQualityRow({ settings, save }: { settings: SettingsResponse; sav
               {p.label}
             </option>
           ))}
-        </select>
+        </PlainSelect>
       )}
     </SettingRow>
   );
@@ -496,8 +493,13 @@ export default function SettingsScreen() {
         </Footer>
       </div>
 
-      <details className="admin-advanced">
-        <summary>Advanced</summary>
+      <details className="admin-advanced admin-disclosure">
+        <summary>
+          <span>Advanced</span>
+          <span className="admin-row__chevron admin-disclosure__chevron" aria-hidden="true">
+            ›
+          </span>
+        </summary>
         <GroupedList footer="Most people never need to change these.">
           <AllowlistRow identities={allowlist} onSaved={setAllowlist} />
           <TextRow

@@ -116,8 +116,8 @@ export default function LibrariesScreen({
 
       {libraries === null ? (
         <GroupedList>
-          <SkeletonRow />
-          <SkeletonRow />
+          <SkeletonRow detail />
+          <SkeletonRow detail />
         </GroupedList>
       ) : libraries.length === 0 ? (
         <div className="admin-empty" data-testid="libraries-empty">
@@ -143,9 +143,10 @@ export default function LibrariesScreen({
                   label={entry.display_name}
                   detail={
                     <>
-                      <span className="admin-row__line">{rowSummary(status)}</span>
-                      <span className="admin-row__line">{status?.last_indexed_at ? `Updated ${formatWhen(status.last_indexed_at)}` : status ? "Not read yet" : ""}</span>
-                      {status && <IndexBar status={status} />}
+                      {/* Both lines and the bar slot exist before the status arrives, so the row never changes height. */}
+                      <span className="admin-row__line">{status ? rowSummary(status) : <span className="admin-row__pending" />}</span>
+                      <span className="admin-row__line">{status ? (status.last_indexed_at ? `Updated ${formatWhen(status.last_indexed_at)}` : "Not read yet") : <span className="admin-row__pending" />}</span>
+                      <span className="admin-row__bar">{status && <IndexBar status={status} />}</span>
                     </>
                   }
                   onClick={() => select(String(entry.id))}
