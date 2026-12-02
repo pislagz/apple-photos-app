@@ -3379,9 +3379,9 @@ html.has-app-height .shell--mobile {
   touch-action: pan-y;
   transform: translateY(calc((1 - var(--info-p, 0)) * 100%));
   will-change: transform;
-  background: var(--surface-black);
-  /* The viewer's own text colour is dark in light mode; Info is always dark. */
-  color: var(--color-white);
+  background: var(--surface-sheet);
+  /* The viewer's own text colour is dark in light mode; the sheet sets its own. */
+  color: var(--color-on-sheet);
   padding: var(--space-16) var(--space-16) calc(96px + env(safe-area-inset-bottom));
 }
 
@@ -3390,18 +3390,18 @@ html.has-app-height .shell--mobile {
   flex-direction: column;
   gap: var(--space-2);
   padding: var(--space-8) 0;
-  border-bottom: 1px solid var(--color-on-dark-line);
+  border-bottom: 1px solid var(--color-on-sheet-line);
 }
 
 .mobile-viewer__info-rows__row dt {
   font-size: var(--font-size-footnote);
-  color: var(--color-on-dark-secondary);
+  color: var(--color-on-sheet-secondary);
 }
 
 .mobile-viewer__info-rows__row dd {
   margin: 0;
   font-size: var(--font-size-body-sm);
-  color: var(--color-white); /* the sheet is dark in both colour schemes */
+  color: var(--color-on-sheet);
 }
 
 .desktop-viewer {
@@ -4149,10 +4149,6 @@ html.has-app-height .shell--mobile {
   font-size: var(--font-size-footnote);
   line-height: 1.35;
   color: var(--color-label-secondary);
-}
-
-.mobile-viewer__info-sheet .map-mini__off-note {
-  color: var(--color-on-dark-secondary);
 }
 
 .map-minipin {
@@ -5092,11 +5088,6 @@ html.has-app-height .shell--mobile {
   line-height: 1.35;
   color: var(--color-warn-text);
   background: var(--color-warn-bg);
-}
-
-/* The dark sheet: light text on the amber tint. */
-.mobile-viewer__info-sheet .viewer-info-note {
-  color: var(--color-warn-text-on-dark);
 }
 
 
@@ -6664,30 +6655,30 @@ textarea,
 }
 
 /* #548/#554: Info cards, shared by the iPhone sheet and the desktop side
-   panel. Always dark, like iOS Photos' info panel, in both colour schemes. */
+   panel. Light or dark with the appearance (#586); dark is black with dark grey cards. */
 .info-cards {
   display: flex;
   flex-direction: column;
   gap: var(--space-12);
-  color: var(--color-white);
+  color: var(--color-on-sheet);
 }
 
 .info-card {
-  background: var(--surface-dark);
+  background: var(--surface-sheet-raised);
   border-radius: var(--radius-22);
   overflow: hidden;
   font-size: var(--font-size-body-sm);
 }
 
 .info-card__primary {
-  color: var(--color-white);
+  color: var(--color-on-sheet);
   font-size: var(--font-size-body-sm);
 }
 
 .info-card__secondary,
 .info-card__lens,
 .info-card__label {
-  color: var(--color-on-dark-secondary);
+  color: var(--color-on-sheet-secondary);
 }
 
 .info-card__label {
@@ -6712,7 +6703,7 @@ textarea,
 
 .info-card__row + .info-card__row,
 .info-card__strip {
-  border-top: 0.5px solid var(--color-on-dark-line);
+  border-top: 0.5px solid var(--color-on-sheet-line);
 }
 
 .info-card__camera {
@@ -6726,7 +6717,7 @@ textarea,
   flex: none;
   padding: var(--space-2) var(--space-10);
   border-radius: var(--radius-pill);
-  background: var(--surface-dark-raised);
+  background: var(--surface-sheet-badge);
   font-size: var(--font-size-footnote);
 }
 
@@ -6735,7 +6726,7 @@ textarea,
   align-items: center;
   justify-content: space-between;
   padding: var(--space-12) 0;
-  color: var(--color-on-dark-secondary);
+  color: var(--color-on-sheet-secondary);
   font-size: var(--font-size-footnote);
   font-variant-numeric: tabular-nums;
 }
@@ -6747,7 +6738,7 @@ textarea,
 }
 
 .info-card__cell + .info-card__cell {
-  border-left: 0.5px solid var(--color-on-dark-line);
+  border-left: 0.5px solid var(--color-on-sheet-line);
 }
 
 .info-card--map .map-mini {
@@ -6759,25 +6750,25 @@ textarea,
 .info-card--map .map-mini__off-note {
   margin: 0;
   padding: var(--space-12) var(--space-16) 0;
-  color: var(--color-on-dark-secondary);
+  color: var(--color-on-sheet-secondary);
 }
 
 .info-card__place {
   padding: var(--space-12) var(--space-16);
-  color: var(--color-link-on-dark);
+  color: var(--color-on-sheet-link);
 }
 
 /* The desktop panel is a column next to the photo (iPad landscape style). */
 .desktop-viewer__info-panel {
   width: 340px;
   flex: 0 0 340px;
-  background: var(--surface-black);
-  color: var(--color-white);
+  background: var(--surface-sheet);
+  color: var(--color-on-sheet);
   padding: var(--space-12);
 }
 
 .desktop-viewer__info-panel .viewer-info-note {
-  color: var(--color-on-dark-secondary);
+  color: var(--color-on-sheet-secondary);
 }
 
 /* #548c: the grid's Info pane is the same dark cards as the photo view's,
@@ -6786,8 +6777,8 @@ textarea,
   flex: 0 0 340px;
   width: 340px;
   box-sizing: border-box;
-  background: var(--surface-black);
-  color: var(--color-white);
+  background: var(--surface-sheet);
+  color: var(--color-on-sheet);
   border-left: 0;
   padding: var(--space-12);
 }
@@ -6795,9 +6786,9 @@ textarea,
 .desktop-library__info-panel .viewer-info-note,
 .desktop-library__info-panel .desktop-library__info-empty,
 .desktop-library__info-panel .desktop-library__info-rows__row dt {
-  color: var(--color-on-dark-secondary);
+  color: var(--color-on-sheet-secondary);
 }
 
 .desktop-library__info-panel .desktop-library__info-rows__row {
-  border-bottom-color: var(--color-on-dark-line);
+  border-bottom-color: var(--color-on-sheet-line);
 }

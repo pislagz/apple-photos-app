@@ -207,6 +207,14 @@
   --color-on-dark-line: rgba(255, 255, 255, 0.15);
   --color-on-dark-play: rgba(255, 255, 255, 0.9);
   --color-link-on-dark: #64b5ff;
+  /* The phone Info sheet follows the appearance (#586). */
+  --surface-sheet: #fff;
+  --surface-sheet-raised: #f2f2f7;
+  --surface-sheet-badge: #e5e5ea;
+  --color-on-sheet-link: var(--accent);
+  --color-on-sheet: var(--color-label);
+  --color-on-sheet-secondary: var(--color-label-secondary);
+  --color-on-sheet-line: var(--color-hairline);
   --color-warn-text-on-dark: #ffe2b0;
   --color-warn-bg-on-dark: rgba(30, 20, 0, 0.82);
   --color-filmstrip-bg: rgba(0, 0, 0, 0.3);
@@ -374,6 +382,13 @@
     --color-warn-bg: rgba(255, 159, 10, 0.2);
     --color-warn-text: #ffe2b0;
     --color-focus-viewer: #fff;
+    --surface-sheet: var(--surface-black);
+    --surface-sheet-raised: var(--surface-dark);
+    --surface-sheet-badge: var(--surface-dark-raised);
+    --color-on-sheet-link: var(--color-link-on-dark);
+    --color-on-sheet: var(--color-white);
+    --color-on-sheet-secondary: var(--color-on-dark-secondary);
+    --color-on-sheet-line: var(--color-on-dark-line);
 
     --color-viewer-bg: #1e1e1e;
     --material-viewer-bar: rgba(50, 50, 50, 0.88);

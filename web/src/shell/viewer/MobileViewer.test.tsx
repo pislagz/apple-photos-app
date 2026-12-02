@@ -909,11 +909,17 @@ describe("favorite status styling (#131)", () => {
   });
 });
 
-describe("MobileViewer Info layout (#548b)", () => {
+describe("MobileViewer Info layout (#548b, #112, #586)", () => {
   const css = () => readFileSync(join(__dirname, "..", "shell.css"), "utf-8");
   it("the sheet and photo move by transform from --info-p only, with a measured resting box", () => {
     const sheet = /^\.mobile-viewer__info-sheet \{([^}]*)\}/m.exec(css())?.[1] ?? "";
-    expect(sheet).toMatch(/background:\s*var\(--surface-black\)\s*;/);
+    expect(sheet).toMatch(/background:\s*var\(--surface-sheet\)\s*;/);
+    expect(sheet).not.toMatch(/rgba/);
+    // Opaque in both appearances (#112, #586): hex in light, black in dark (as on main).
+    const tokens = readFileSync(join(__dirname, "..", "tokens.css"), "utf-8");
+    expect(tokens).toMatch(/--surface-sheet:\s*#[0-9a-f]{3,6}\s*;/i);
+    expect(tokens).toMatch(/--surface-black:\s*#[0-9a-f]{3,6}\s*;/i);
+    expect(tokens).toMatch(/--surface-sheet:\s*var\(--surface-black\)\s*;/);
     expect(sheet).toMatch(/transform:\s*translateY\(calc\(\(1 - var\(--info-p/);
     expect(sheet).toMatch(/touch-action:\s*pan-y/);
     expect(sheet).toMatch(/overscroll-behavior:\s*contain/);
