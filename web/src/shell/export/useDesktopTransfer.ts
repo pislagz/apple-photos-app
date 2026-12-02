@@ -18,10 +18,15 @@ export function useDesktopTransfer(libraryId: number) {
   const download = useCallback(
     (items: ExportItem[], options: { unmodified?: boolean; version?: "original" | "edited" } = {}) => {
       if (items.length === 0) return;
-      if (items.length === 1) void downloadItem(libraryId, items[0], options);
-      else void zip.start(items.map((item) => item.id), { forceNative: options.unmodified });
+      if (items.length === 1) {
+        // The browser owns the download from here; "Downloading" is all that is known.
+        downloadItem(libraryId, items[0], options).then(
+          () => flow.notify("ok", "Downloading", "1 Item"),
+          () => flow.notify("error", "Download Failed", "The file could not be downloaded. Try again."),
+        );
+      } else void zip.start(items.map((item) => item.id), { forceNative: options.unmodified });
     },
-    [libraryId, zip.start],
+    [libraryId, zip.start, flow.notify],
   );
 
   const { share, exportToFolder } = flow;

@@ -30,18 +30,24 @@ export type ExportState =
   | { phase: "working"; method: ExportMethod; items: ExportItem[]; fileIndex: number; fileCount: number; received: number }
   // The browser wants a fresh tap before it opens the share sheet.
   | { phase: "ready"; items: ExportItem[]; files: File[]; hint?: string }
+  // The native share sheet is open. No app HUD: it would sit under the sheet.
+  | { phase: "sharing"; items: ExportItem[]; files: File[] }
   | { phase: "blocked"; items: ExportItem[]; message: string }
   | { phase: "error"; method: ExportMethod; items: ExportItem[]; message: string }
-  | { phase: "done"; method: ExportMethod; saved: number; folder?: string };
+  | { phase: "done"; method: ExportMethod; saved: number; folder?: string }
+  // A short, self-dismissing result (the iOS "Done" HUD) or a plain failure with one OK.
+  | { phase: "notice"; tone: "ok" | "error"; title: string; message?: string };
 
 export type ExportAction =
   | { type: "start"; method: ExportMethod; items: ExportItem[]; fileCount: number }
   | { type: "progress"; fileIndex: number; received: number }
   | { type: "ready"; items: ExportItem[]; files: File[] }
   | { type: "hint"; hint: string }
+  | { type: "sharing"; items: ExportItem[]; files: File[] }
   | { type: "done"; method: ExportMethod; saved: number; folder?: string }
   | { type: "blocked"; items: ExportItem[]; message: string }
   | { type: "error"; method: ExportMethod; items: ExportItem[]; message: string }
+  | { type: "notice"; tone: "ok" | "error"; title: string; message?: string }
   | { type: "close" };
 
 export const IDLE: ExportState = { phase: "idle" };
@@ -56,12 +62,16 @@ export function exportReducer(state: ExportState, action: ExportAction): ExportS
       return { phase: "ready", items: action.items, files: action.files };
     case "hint":
       return state.phase === "ready" ? { ...state, hint: action.hint } : state;
+    case "sharing":
+      return { phase: "sharing", items: action.items, files: action.files };
     case "done":
       return { phase: "done", method: action.method, saved: action.saved, folder: action.folder };
     case "blocked":
       return { phase: "blocked", items: action.items, message: action.message };
     case "error":
       return { phase: "error", method: action.method, items: action.items, message: action.message };
+    case "notice":
+      return { phase: "notice", tone: action.tone, title: action.title, message: action.message };
     case "close":
       return IDLE;
   }
@@ -99,4 +109,17 @@ export function uniqueName(name: string, taken: Set<string>): string {
   }
   taken.add(key(candidate));
   return candidate;
+}
+
+// What the share sheet's resolve can honestly say: the user finished it with
+// some action (Save Images, Copy, AirDrop...). `share()` does not report which,
+// so this never claims "Saved".
+export function doneNotice(count: number): { title: string; message: string } {
+  return { title: "Done", message: countLabel(count) };
+}
+
+// True while the flow needs the user or is running; a passing "Done" notice
+// does not lock the toolbar.
+export function flowBusy(state: ExportState): boolean {
+  return state.phase !== "idle" && state.phase !== "notice";
 }

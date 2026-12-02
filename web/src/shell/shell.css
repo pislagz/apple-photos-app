@@ -6199,12 +6199,6 @@ textarea,
 .transfer-hud__ring .progress-ring__value {
   stroke-width: 2;
 }
-.transfer-hud__glyph--warn,
-.transfer-hud__glyph--ok {
-  font-size: var(--font-size-title-lg);
-  font-weight: var(--font-weight-semibold);
-  line-height: 1;
-}
 .transfer-hud__glyph--warn {
   color: var(--color-danger-text);
 }
@@ -6283,6 +6277,18 @@ textarea,
 }
 .transfer-hud--phone .progress-ring__track {
   stroke: var(--hud-ring-track);
+}
+/* A confirmation, not a question: no scrim, and taps go through to the photo. */
+.transfer-hud--notice {
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  pointer-events: none;
+  animation: none;
+}
+.transfer-hud--notice .transfer-hud__card {
+  min-width: 150px;
+  padding-bottom: var(--space-20);
 }
 @keyframes transfer-hud-in {
   from {

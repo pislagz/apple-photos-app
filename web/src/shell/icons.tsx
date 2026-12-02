@@ -445,6 +445,15 @@ export const ICONS = {
       [circle(13.2, 7.6, 1.1), "kf"],
     ],
   },
+  // Save/download notices (#534): checkmark and exclamationmark.triangle in the
+  // same 1.5 round-capped line style as the rest of the set.
+  check: { parts: [["M4.6 10.6l3.7 3.8 7.1-8.6", "s"]] },
+  warning: {
+    parts: [
+      ["M8.7 3.9 2.9 14.2a1.5 1.5 0 0 0 1.3 2.3h11.6a1.5 1.5 0 0 0 1.3-2.3L11.3 3.9a1.5 1.5 0 0 0-2.6 0Z", "s"],
+      ["M10 8.4v3.4 M10 14v.1", "s"],
+    ],
+  },
 } as const satisfies Record<string, IconDef>;
 
 export type IconName = keyof typeof ICONS;

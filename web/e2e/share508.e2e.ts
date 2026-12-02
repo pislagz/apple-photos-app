@@ -63,7 +63,8 @@ test.describe("Share on the phone layouts (real fetch)", () => {
     }
     expect(asked.flat().length).toBeGreaterThan(0);
     for (const entry of asked.flat()) expect(entry).toEqual({ real: true, type: "image/jpeg" });
-    await expect(page.getByTestId("transfer-hud")).toHaveCount(0);
+    // #534: the sheet closing is confirmed, with no progress HUD or error.
+    await expect(page.getByTestId("transfer-hud")).toHaveAttribute("data-phase", "notice");
   });
 
   test("a share sheet TypeError is reported as what it is, not as a dropped connection", async ({ page }) => {

@@ -1,3 +1,4 @@
+import { flowBusy } from "../export/exportModel";
 import { CheckBadge, TileOverlays } from "./TileOverlays";
 import MobileGridHeader, { type MobileGridNav } from "./MobileGridHeader";
 import { Icon } from "../icons";
@@ -852,7 +853,7 @@ export default function MobileLibrary({
               className="mobile-library__glass-button mobile-library__bar-button"
               aria-label="Share"
               onClick={handleShareSelection}
-              disabled={selectedIds.size === 0 || exportFlow.state.phase !== "idle"}
+              disabled={selectedIds.size === 0 || flowBusy(exportFlow.state)}
             >
               <Icon name="share" />
             </button>

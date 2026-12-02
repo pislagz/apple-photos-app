@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { Icon } from "../icons";
 import { useFocusScope } from "../viewer/focusScope";
 import { countLabel, type ExportState } from "./exportModel";
 import ProgressRing from "./ProgressRing";
@@ -10,6 +11,8 @@ type Flow = ReturnType<typeof useExport>;
 // A quick export finishes before anyone could read a HUD: show it only once
 // the wait is noticeable, so one fast photo is a tap and the share sheet.
 export const HUD_DELAY_MS = 500;
+// How long the "Done" confirmation stays, about like an iOS system HUD.
+export const NOTICE_MS = 1800;
 
 function workingFraction(state: Extract<ExportState, { phase: "working" }>): number | null {
   return state.fileCount > 1 && state.method !== "zip" ? state.fileIndex / state.fileCount : null;
@@ -41,8 +44,15 @@ export default function TransferHud({ flow, layout }: { flow: Flow; layout: "pho
     return () => clearTimeout(timer);
   }, [working]);
 
+  const autoDismiss = state.phase === "notice" && state.tone === "ok";
+  useEffect(() => {
+    if (!autoDismiss) return;
+    const timer = setTimeout(close, NOTICE_MS);
+    return () => clearTimeout(timer);
+  }, [autoDismiss, state, close]);
+
   const shown = layout === "phone" ? (working ? late : state.phase !== "idle") : state.phase !== "idle" && !working;
-  useFocusScope(rootRef, { active: shown, initialFocus: () => rootRef.current?.querySelector<HTMLElement>("[data-autofocus]") ?? rootRef.current });
+  useFocusScope(rootRef, { active: shown && !autoDismiss, initialFocus: () => rootRef.current?.querySelector<HTMLElement>("[data-autofocus]") ?? rootRef.current });
   useEffect(() => {
     if (!shown) return;
     function onKeyDown(event: KeyboardEvent) {
@@ -52,7 +62,7 @@ export default function TransferHud({ flow, layout }: { flow: Flow; layout: "pho
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [shown, close]);
 
-  if (!shown || state.phase === "idle") return null;
+  if (!shown || state.phase === "idle" || state.phase === "sharing") return null;
 
   const phone = layout === "phone";
   let title = "";
@@ -88,6 +98,12 @@ export default function TransferHud({ flow, layout }: { flow: Flow; layout: "pho
       rows.push({ label: "Try Again", onClick: retry, primary: true, test: "transfer-retry" });
       rows.push({ ...cancel, label: "Cancel" });
       break;
+    case "notice":
+      title = state.title;
+      message = state.message ?? null;
+      glyph = state.tone === "ok" ? "check" : "warn";
+      if (state.tone === "error") rows.push({ label: "OK", onClick: close, primary: true, test: "transfer-ok" });
+      break;
     case "done":
       title = "Saved";
       message = `${state.saved} ${state.saved === 1 ? "file" : "files"} saved to “${state.folder}”.`;
@@ -97,12 +113,16 @@ export default function TransferHud({ flow, layout }: { flow: Flow; layout: "pho
   }
 
   return createPortal(
-    <div className={`transfer-hud transfer-hud--${layout}`} data-testid="transfer-hud" data-phase={state.phase}>
+    <div
+      className={`transfer-hud transfer-hud--${layout}${autoDismiss ? " transfer-hud--notice" : ""}`}
+      data-testid="transfer-hud"
+      data-phase={state.phase}
+    >
       <div
         ref={rootRef}
         className="transfer-hud__card"
-        role={state.phase === "working" ? "status" : "alertdialog"}
-        aria-modal={state.phase === "working" ? undefined : true}
+        role={state.phase === "working" || autoDismiss ? "status" : "alertdialog"}
+        aria-modal={state.phase === "working" || autoDismiss ? undefined : true}
         aria-labelledby="transfer-hud-title"
         tabIndex={-1}
       >
@@ -113,12 +133,12 @@ export default function TransferHud({ flow, layout }: { flow: Flow; layout: "pho
         )}
         {glyph === "warn" && (
           <div className="transfer-hud__glyph transfer-hud__glyph--warn" aria-hidden>
-            !
+            <Icon name="warning" size={40} />
           </div>
         )}
         {glyph === "check" && (
           <div className="transfer-hud__glyph transfer-hud__glyph--ok" aria-hidden>
-            ✓
+            <Icon name="check" size={40} />
           </div>
         )}
         <h2 id="transfer-hud-title" className="transfer-hud__title">
@@ -135,6 +155,7 @@ export default function TransferHud({ flow, layout }: { flow: Flow; layout: "pho
             {hint}
           </p>
         )}
+        {rows.length > 0 && (
         <div className="transfer-hud__rows">
           {rows.map((row, index) => (
             <button
@@ -149,6 +170,7 @@ export default function TransferHud({ flow, layout }: { flow: Flow; layout: "pho
             </button>
           ))}
         </div>
+        )}
       </div>
     </div>,
     document.body,

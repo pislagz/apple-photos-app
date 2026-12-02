@@ -172,7 +172,7 @@ test.describe("iPhone: Share only", () => {
     await selectPhotos(page, true, 1);
     await page.getByTestId("select-bar").getByRole("button", { name: "Share", exact: true }).click();
     await expect.poll(async () => (await shared(page)).length).toBe(1);
-    expect(await hudSeen(page)).toBe(false);
+    expect([false, "notice"]).toContain(await hudSeen(page)); // only the "Done" after the sheet; never "working"
     await page.evaluate(() => localStorage.removeItem("photos-viewer:transfer-format"));
   });
 

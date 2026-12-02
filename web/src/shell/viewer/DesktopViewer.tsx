@@ -1,3 +1,4 @@
+import { flowBusy } from "../export/exportModel";
 import { type CSSProperties, type MouseEvent, useCallback, useEffect, useRef, useState } from "react";
 import type { AssetListItem } from "../../api";
 import { assetAlt } from "../assetAlt";
@@ -389,14 +390,14 @@ export default function DesktopViewer({ libraryId, items, index, onIndexChange, 
                 type="button"
                 className="toolbar-button"
                 onClick={() => void transfer.share([item])}
-                disabled={!!outside || transfer.flow.state.phase !== "idle"}
+                disabled={!!outside || flowBusy(transfer.flow.state)}
                 aria-label="Share"
               >
                 {transfer.shareBusy ? <ProgressRing fraction={null} className="zip-ring" label="Share progress" /> : <Icon name="share" size={16} />}
               </button>
             )}
             <DownloadMenu
-              disabled={!!outside || transfer.flow.state.phase !== "idle"}
+              disabled={!!outside || flowBusy(transfer.flow.state)}
               hasEdited={!!detail?.has_edited}
               ring={transfer.downloadBusy ? <ProgressRing fraction={transfer.flowFraction} className="zip-ring" label="Download progress" /> : undefined}
               onDownload={() => handleDownload()}

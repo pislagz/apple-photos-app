@@ -775,7 +775,8 @@ describe("MobileViewer", () => {
     fireEvent.click(await screen.findByLabelText("Share"));
     await waitFor(() => expect(share).toHaveBeenCalledTimes(1));
     expect(share.mock.calls[0][0].files).toHaveLength(1);
-    expect(screen.queryByTestId("transfer-hud")).toBeNull();
+    // #534: only the "Done" confirmation, no progress HUD.
+    expect(screen.getByTestId("transfer-hud")).toHaveAttribute("data-phase", "notice");
   });
 
   it("press-and-hold shows the unedited original while held, and reverts on release", async () => {

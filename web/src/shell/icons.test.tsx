@@ -67,6 +67,7 @@ describe("icon set", () => {
       "grid", "search", "download", "filter", "chevron", "sidebar", "trash", "info", "share", "aspect", "plus", "minus",
       "more", "play", "close", "livephoto", "video", "camera", "portrait", "panorama", "screenshot",
       "document", "link", "copy", "original", "slomo", "edited", "zoomIn", "zoomOut", "shared", "notInAlbum",
+      "check", "warning",
     ];
     expect([...ICON_NAMES].sort()).toEqual([...used].sort());
   });
