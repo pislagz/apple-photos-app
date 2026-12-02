@@ -28,8 +28,8 @@ export default function AlbumsTab({
 
   if (error) {
     return (
-      <LargeTitleScreen title="Albums">
-        <div role="alert">
+      <LargeTitleScreen title="Albums" bodyClassName="mobile-screen__body albums-home">
+        <div role="alert" className="albums-home__status">
           <p>Couldn't load albums.</p>
           <button type="button" className="mobile-library__retry" onClick={retry}>
             Retry
@@ -40,8 +40,8 @@ export default function AlbumsTab({
   }
   if (!albums) {
     return (
-      <LargeTitleScreen title="Albums">
-        <p>Loading…</p>
+      <LargeTitleScreen title="Albums" bodyClassName="mobile-screen__body albums-home">
+        <p className="albums-home__status">Loading…</p>
       </LargeTitleScreen>
     );
   }

@@ -365,6 +365,7 @@
 /* Large titles and inset-grouped lists (More, Albums, Search, People).   */
 /* ---------------------------------------------------------------------- */
 .shell--mobile .mobile-screen__header--root .mobile-screen__title {
+  line-height: 1.1;
   font-size: var(--font-size-title-large);
   letter-spacing: var(--tracking-title-large);
 }
@@ -372,6 +373,13 @@
 .shell--mobile .mobile-screen__header {
   padding-left: var(--space-16);
   padding-right: var(--space-16);
+}
+
+/* #582: root tab titles start at the Library title's inset (20px). */
+.shell--mobile .mobile-screen__header--root {
+  padding-top: calc(env(safe-area-inset-top, 0px) + var(--space-8));
+  padding-left: var(--space-20);
+  padding-right: var(--space-20);
 }
 
 /* Section headers sit above their card on the grouped background (Footnote,
@@ -645,10 +653,16 @@
 
 .shell--mobile .large-title-screen__title {
   margin: 0;
-  padding: calc(env(safe-area-inset-top, 0px) + var(--space-10)) var(--space-16) var(--space-12);
+  line-height: 1.1;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--space-8)) var(--space-20) var(--space-12);
   font-size: var(--font-size-title-large);
   font-weight: var(--font-weight-bold);
   letter-spacing: var(--tracking-title-large);
+}
+
+/* More's body has a 16px side inset the title must not add to its own. */
+.shell--mobile .more-screen__body .large-title-screen__title {
+  margin-inline: calc(-1 * var(--space-16));
 }
 
 .shell--mobile .large-title-bar {

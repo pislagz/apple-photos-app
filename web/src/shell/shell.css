@@ -5803,6 +5803,13 @@ html.has-app-height .shell--mobile {
   color: var(--color-label);
 }
 
+/* Loading/error use the same zero-padding body as the loaded screen, so the
+   large title never shifts when the content arrives (#582). */
+.albums-home__status {
+  margin: 0;
+  padding: 0 20px;
+}
+
 .albums-home section {
   margin-bottom: var(--space-20);
 }
