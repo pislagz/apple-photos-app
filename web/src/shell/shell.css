@@ -800,7 +800,8 @@ html.has-app-height .shell--mobile {
   padding: 0 var(--space-16) var(--space-8);
 }
 
-.period-grid--phone.period-grid--years {
+.period-grid--phone.period-grid--years,
+.period-grid--phone.period-grid--months {
   gap: var(--space-16);
 }
 
@@ -809,28 +810,7 @@ html.has-app-height .shell--mobile {
 }
 
 /* #531: the iPhone list is virtualized with fixed row heights, mirrored in
-   PeriodCards.tsx: a month header is 14px + a 28px line + 4px, and the first
-   one, right under the large title, drops its top padding. */
-.period-grid--phone .period-grid__month {
-  box-sizing: border-box;
-  line-height: 28px;
-  white-space: nowrap;
-  overflow: hidden;
-}
-
-.period-grid--phone .period-grid__month--first {
-  padding-top: 0;
-}
-
-.period-grid__month {
-  margin: 0;
-  padding: var(--space-14) var(--space-4) var(--space-4);
-  font-size: var(--font-size-title-2-lg);
-  font-weight: var(--font-weight-bold);
-  letter-spacing: var(--tracking-title);
-  color: var(--color-label);
-}
-
+   PeriodCards.tsx. */
 .period-card--phone {
   aspect-ratio: auto;
   height: 230px;
@@ -839,18 +819,28 @@ html.has-app-height .shell--mobile {
   corner-shape: squircle;
 }
 
-.period-grid--years .period-card--phone {
+.period-grid--years .period-card--phone,
+.period-grid--months .period-card--phone {
   height: 300px;
   border-radius: var(--radius-28);
 }
 
-.period-grid--years .period-card--phone .period-card__caption {
+.period-grid--years .period-card--phone .period-card__caption,
+.period-grid--months .period-card--phone .period-card__caption {
   top: var(--space-20);
   left: var(--space-20);
 }
 
-.period-grid--years .period-card--phone .period-card__label {
+.period-grid--years .period-card--phone .period-card__label,
+.period-grid--months .period-card--phone .period-card__label {
   font-size: var(--font-size-title-lg);
+}
+
+.period-card--phone.period-card--months .period-card__count {
+  display: block;
+  font-size: var(--font-size-title-3);
+  font-weight: var(--font-weight-semibold);
+  opacity: 0.85;
 }
 
 .period-card--phone.period-card--days .period-card__caption {

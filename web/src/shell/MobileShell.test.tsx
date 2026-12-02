@@ -187,9 +187,8 @@ describe("MobileShell Library tab re-tap (#146)", () => {
   }
 
   async function drillToOlderMonth() {
-    fireEvent.click(await screen.findByRole("tab", { name: "Months" }));
-    // Months (Day cards) -> Days -> the newest day opens All Photos at that day.
-    fireEvent.click(await screen.findByText(/Jan 20, 2022/));
+    fireEvent.click(await screen.findByRole("tab", { name: "Days" }));
+    // Days -> the newest day opens All Photos at that day.
     fireEvent.click(await screen.findByText(/Jan 20, 2022/));
     // All Photos is oldest first (#224): it scrolls to that day, away from the newest end.
     const scrollEl = await screen.findByTestId("library-scroll");

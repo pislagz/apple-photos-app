@@ -487,10 +487,7 @@ describe("MobileLibrary", () => {
     await waitFor(() => expect(screen.getByRole("tab", { name: "Months" })).toHaveAttribute("aria-selected", "true"));
     // Oldest on top: the drill-down lands on 2022's own first month, header
     // and first day card, instead of the default newest-at-the-bottom position.
-    // The iPhone list is virtualized (#531), so the newest card is not mounted.
-    await waitFor(() => expect(screen.getByText("January 2022")).toBeInTheDocument());
-    expect(document.querySelector('[data-period-key="2022-01-01"]')).not.toBeNull();
-    expect(document.querySelector('[data-period-key="2024-05-10"]')).toBeNull();
+    await waitFor(() => expect(document.querySelector('[data-period-key="2022-01"]')).not.toBeNull());
   });
 
   it("tapping a Month card lands Days on that month's first day; a Day card opens All Photos at that day (#301)", async () => {
@@ -509,13 +506,14 @@ describe("MobileLibrary", () => {
       fireEvent.scroll(scrollEl);
     };
     fireEvent.click(screen.getByRole("tab", { name: "Months" }));
-    // Months opens at the newest day; the oldest month is at the top.
-    await waitFor(() => expect(document.querySelector('[data-period-key="2024-05-10"]')).not.toBeNull());
+    // Months opens at the newest month; the oldest month is at the top (#579).
+    await waitFor(() => expect(document.querySelector('[data-period-key="2024-05"]')).not.toBeNull());
     scrollListTo(0);
-    await screen.findByText("January 2022");
+    await waitFor(() => expect(document.querySelector('[data-period-key="2022-01"]')).not.toBeNull());
+    expect(document.querySelector('.period-grid--months [data-period-key="2022-01-01"]')).toBeNull();
 
-    // Months lists Day cards under month headers; a Day card goes to Days at that day.
-    fireEvent.click(screen.getByText(/Jan 1, 2022/));
+    // One card per month; a Month card goes to Days at that month's first day.
+    fireEvent.click(document.querySelector('[data-period-key="2022-01"]')!);
 
     expect(screen.queryByTestId("mobile-viewer")).toBeNull();
     await waitFor(() => expect(screen.getByRole("tab", { name: "Days" })).toHaveAttribute("aria-selected", "true"));
@@ -544,8 +542,7 @@ describe("MobileLibrary", () => {
 
     render(<MobileLibrary libraryId={1} />);
     await screen.findAllByRole("img");
-    fireEvent.click(screen.getByRole("tab", { name: "Months" }));
-    fireEvent.click(await screen.findByText(/Jan 20, 2022/));
+    fireEvent.click(screen.getByRole("tab", { name: "Days" }));
     fireEvent.click(await screen.findByText(/Jan 20, 2022/));
     // All Photos opens once the page around the day is loaded (#481).
     await waitFor(() => expect(screen.getByRole("tab", { name: "All Photos" })).toHaveAttribute("aria-selected", "true"));

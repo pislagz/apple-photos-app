@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { createRef } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { SummaryPeriodBucket } from "../../api";
-import PeriodCardGrid, { PHONE_CARD_HEIGHT, PHONE_FIRST_MONTH_HEIGHT, PHONE_GAP, PHONE_MONTH_HEIGHT, pickThumbSize, visibleRows } from "./PeriodCards";
+import PeriodCardGrid, { PHONE_CARD_HEIGHT, PHONE_GAP, PHONE_MONTH_CARD_HEIGHT, PHONE_YEARS_GAP, pickThumbSize, visibleRows } from "./PeriodCards";
 import { buildPeriodCards } from "./rows";
 
 afterEach(() => {
@@ -151,12 +151,19 @@ describe("iPhone cards (#219)", () => {
     expect(cards[1].querySelector(".period-card__pill")).toHaveTextContent("5");
   });
 
-  it("Months: day cards under one header per month; tapping a day reports its key", () => {
-    const { container, onOpen } = renderGrid("months", [{ key: "2024-04-30", count: 1, key_asset_ids: ["a"] }, ...DAYS.slice(1)], { phone: true });
-    const headers = Array.from(container.querySelectorAll("[data-testid='period-month-header']"));
-    expect(headers.map((h) => h.textContent)).toEqual(["April 2024", "May 2024"]);
-    fireEvent.click(container.querySelectorAll(".period-card--days")[1]);
-    expect(onOpen).toHaveBeenCalledWith("2024-05-10");
+  it("Months: one card per month with the month name and year; tapping reports the month key (#579)", () => {
+    const months: SummaryPeriodBucket[] = [
+      { key: "2024-04", count: 12, key_asset_ids: ["a"] },
+      { key: "2024-05", count: 5, key_asset_ids: ["b"] },
+    ];
+    const { container, onOpen } = renderGrid("months", months, { phone: true });
+    const cards = Array.from(container.querySelectorAll(".period-card--months"));
+    expect(cards).toHaveLength(2);
+    expect(container.querySelector("[data-testid='period-month-header']")).toBeNull();
+    expect(cards[1].querySelector(".period-card__label")).toHaveTextContent("May");
+    expect(cards[1].querySelector(".period-card__count")).toHaveTextContent("2024");
+    fireEvent.click(cards[1]);
+    expect(onOpen).toHaveBeenCalledWith("2024-05");
   });
 
   it("Years: title only, no count line", () => {
@@ -197,7 +204,7 @@ describe("iPhone list is virtualized (#531)", () => {
     const scrollRef = { current: scroller as HTMLElement | null };
     const onOpen = vi.fn();
     const result = render(
-      <PeriodCardGrid libraryId={1} view={view} phone cards={buildPeriodCards(buckets, "days")} scrollRef={scrollRef} onOpen={onOpen} {...extra} />,
+      <PeriodCardGrid libraryId={1} view={view} phone cards={buildPeriodCards(buckets, view)} scrollRef={scrollRef} onOpen={onOpen} {...extra} />,
       { container: scroller.appendChild(document.createElement("div")) },
     );
     const keys = () => Array.from(result.container.querySelectorAll("[data-period-key]")).map((c) => c.getAttribute("data-period-key"));
@@ -233,29 +240,16 @@ describe("iPhone list is virtualized (#531)", () => {
     expect(screen.getByTestId("period-grid-header")).toHaveTextContent("4,000 Items");
   });
 
-  it("Months lands on the month asked for, its header just below the top inset", () => {
+  it("Months lands on the month asked for, its card just below the top inset", () => {
     const onLanded = vi.fn();
-    const { scroller, keys } = renderPhoneList("months", manyDays(400), { landOnKey: "2015-06", onLanded });
-    // Above June: January's header (the first), four more headers, and 151 days.
-    const juneStart = PHONE_FIRST_MONTH_HEIGHT + PHONE_GAP + 4 * (PHONE_MONTH_HEIGHT + PHONE_GAP) + 151 * (PHONE_CARD_HEIGHT + PHONE_GAP);
-    // The list starts after the 100px inset, the title (0px in jsdom) and a gap;
-    // landing puts June's header just below the inset.
-    expect(scroller.scrollTop).toBe(100 + PHONE_GAP + juneStart - 100);
+    const months = Array.from({ length: 24 }, (_, i) => ({ key: `${2014 + Math.floor(i / 12)}-${String((i % 12) + 1).padStart(2, "0")}`, count: 3, key_asset_ids: [`m${i}`] }));
+    const { scroller, keys } = renderPhoneList("months", months, { landOnKey: "2015-06", onLanded });
+    // 17 month cards above June 2015, each with the Years/Months gap.
+    const juneStart = 17 * (PHONE_MONTH_CARD_HEIGHT + PHONE_YEARS_GAP);
+    expect(scroller.scrollTop).toBe(100 + PHONE_YEARS_GAP + juneStart - 100);
     expect(onLanded).toHaveBeenCalled();
-    expect(screen.getByText("June 2015")).toBeInTheDocument();
-    expect(keys()).toContain("2015-06-01");
-    expect(keys()).not.toContain("2015-01-01");
-  });
-
-  it("marks only the first month header as first, so it sits under the title without top padding", () => {
-    const sparse = ["2015-01-05", "2015-02-07", "2015-03-01"].map((key) => ({ key, count: 1, key_asset_ids: [key] }));
-    const { container } = renderPhoneList("months", sparse, { landOnKey: "2015-01" });
-    const headers = Array.from(container.querySelectorAll("[data-testid='period-month-header']"));
-    expect(headers.map((h) => [h.textContent, h.classList.contains("period-grid__month--first")])).toEqual([
-      ["January 2015", true],
-      ["February 2015", false],
-      ["March 2015", false],
-    ]);
+    expect(keys()).toContain("2015-06");
+    expect(keys()).not.toContain("2014-01");
   });
 
   it("a full-width card shows grid2x at once and lays the preview over it once settled; a mosaic card never does", async () => {

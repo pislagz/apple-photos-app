@@ -68,11 +68,12 @@ for (const scheme of ["light", "dark"] as const) {
           // iPhone (#219): one full-width rounded card per row at a fixed height.
           expect(columns).toBe(1);
           const box = (await page.getByTestId("period-card").last().boundingBox())!;
-          expect(box.height).toBe(view === "Years" ? 300 : 230);
+          expect(box.height).toBe(300);
           expect(Math.abs(box.width - (viewport - 32))).toBeLessThan(2);
           const radius = await page.getByTestId("period-card").last().evaluate((el) => getComputedStyle(el).borderTopLeftRadius);
-          expect(radius).toBe(view === "Years" ? "28px" : "24px");
-          if (view === "Months") await expect(page.getByTestId("period-month-header").first()).toBeVisible();
+          expect(radius).toBe("28px");
+          // #579: one card per month, keyed "YYYY-MM".
+          if (view === "Months") expect(await page.getByTestId("period-card").last().getAttribute("data-period-key")).toMatch(/^\d{4}-\d{2}$/);
         }
         // Opens at the newest: the last card is on screen.
         await expect(page.getByTestId("period-card").last()).toBeInViewport();
@@ -97,10 +98,10 @@ test("clicking a year card goes down to Months, and a month card down to the pho
     await expect(page.getByRole("tab", { name: "All Photos", exact: true })).toHaveAttribute("aria-selected", "true");
     await expect(page.locator('[data-testid="library-cell"]').first()).toBeVisible();
   } else {
-    // iPhone: Months -> Days at that month.
+    // iPhone: Months -> Days at that month (#579).
     await expect(page.getByRole("tab", { name: "Days", exact: true })).toHaveAttribute("aria-selected", "true");
   }
-  expect(month).toMatch(info.project.name === "desktop" ? /^\d{4}-\d{2}$/ : /^\d{4}-\d{2}-\d{2}$/);
+  expect(month).toMatch(/^\d{4}-\d{2}$/);
 });
 
 test("hovering a card scales its image without moving the layout", async ({ page }, info) => {

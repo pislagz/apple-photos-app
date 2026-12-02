@@ -1,4 +1,3 @@
-import { formatMonthHeader } from "./rows";
 import SharpImage from "./SharpImage";
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { flushSync } from "react-dom";
@@ -16,6 +15,9 @@ export interface PeriodCardData {
   keyAssetIds: string[];
   // Days only: the iPhone card title ("Saturday").
   weekday?: string;
+  // Months only: the iPhone card title ("January") and the year line under it.
+  monthName?: string;
+  year?: string;
 }
 
 type ThumbSize = "grid" | "grid2x" | "preview";
@@ -105,6 +107,11 @@ export const PeriodCard = memo(function PeriodCard({
             <span className="period-card__label">{card.weekday ?? card.label}</span>
             <span className="period-card__count">{`${card.label} · ${countText}`}</span>
           </>
+        ) : phone && view === "months" ? (
+          <>
+            <span className="period-card__label">{card.monthName ?? card.label}</span>
+            <span className="period-card__count">{card.year ?? countText}</span>
+          </>
         ) : (
           <>
             <span className="period-card__label">{card.label}</span>
@@ -145,7 +152,7 @@ function useThumbSize(gridRef: RefObject<HTMLElement | null>, cards: PeriodCardD
 interface PeriodCardGridProps {
   libraryId: number;
   view: "years" | "months" | "days";
-  // iPhone cards (#219): one column; Months lists Day cards under month headers.
+  // iPhone cards (#219): one column; Months is one large card per month (#579).
   phone?: boolean;
   cards: PeriodCardData[];
   scrollRef: RefObject<HTMLElement | null>;
@@ -219,29 +226,15 @@ function PeriodGridHeader({ view, totalCount }: { view: "years" | "months" | "da
 // got no touch events at all. This list only adds a passive scroll listener.)
 export const PHONE_CARD_HEIGHT = 230;
 export const PHONE_YEAR_CARD_HEIGHT = 300;
-// Month header: 14px top padding + 28px line + 4px bottom padding; the first
-// one sits right under the large title and drops its top padding.
-export const PHONE_MONTH_HEIGHT = 46;
-export const PHONE_FIRST_MONTH_HEIGHT = 32;
+export const PHONE_MONTH_CARD_HEIGHT = 300;
 export const PHONE_GAP = 8;
 export const PHONE_YEARS_GAP = 16;
+// Years and Months are big cards with the wider gap; Days is dense.
+const isBigCardView = (view: "years" | "months" | "days") => view !== "days";
 const PHONE_OVERSCAN = 3;
 
-export type PhoneRow = { type: "month"; key: string; first: boolean } | { type: "card"; card: PeriodCardData };
-
-export function phoneRows(cards: PeriodCardData[], view: "years" | "months" | "days"): PhoneRow[] {
-  const rows: PhoneRow[] = [];
-  cards.forEach((card, index) => {
-    const month = card.key.slice(0, 7);
-    if (view === "months" && month !== cards[index - 1]?.key.slice(0, 7)) rows.push({ type: "month", key: month, first: index === 0 });
-    rows.push({ type: "card", card });
-  });
-  return rows;
-}
-
-function phoneRowHeight(row: PhoneRow, view: "years" | "months" | "days"): number {
-  if (row.type === "month") return row.first ? PHONE_FIRST_MONTH_HEIGHT : PHONE_MONTH_HEIGHT;
-  return view === "years" ? PHONE_YEAR_CARD_HEIGHT : PHONE_CARD_HEIGHT;
+function phoneRowHeight(view: "years" | "months" | "days"): number {
+  return view === "years" ? PHONE_YEAR_CARD_HEIGHT : view === "months" ? PHONE_MONTH_CARD_HEIGHT : PHONE_CARD_HEIGHT;
 }
 
 // Rows to mount, as [first, last]: those overlapping the viewport plus
@@ -266,30 +259,25 @@ export function visibleRows(starts: number[], scrollTop: number, viewport: numbe
 }
 
 function PhonePeriodList({ libraryId, view, cards, scrollRef, landOnKey, onLanded, onOpen }: Omit<PeriodCardGridProps, "phone">) {
-  const cardView = view === "months" ? "days" : view;
   const gridRef = useRef<HTMLDivElement | null>(null);
   const landOnKeyRef = useRef(landOnKey);
   landOnKeyRef.current = landOnKey;
   const onLandedRef = useRef(onLanded);
   onLandedRef.current = onLanded;
 
-  const rows = useMemo(() => phoneRows(cards, view), [cards, view]);
-  const gap = view === "years" ? PHONE_YEARS_GAP : PHONE_GAP;
+  const rowHeight = phoneRowHeight(view);
+  const gap = isBigCardView(view) ? PHONE_YEARS_GAP : PHONE_GAP;
   const starts = useMemo(() => {
     let at = 0;
-    return rows.map((row) => {
+    return cards.map(() => {
       const start = at;
-      at += phoneRowHeight(row, view) + gap;
+      at += rowHeight + gap;
       return start;
     });
-  }, [rows, view, gap]);
-  const listHeight = rows.length > 0 ? starts[rows.length - 1] + phoneRowHeight(rows[rows.length - 1], view) : 0;
-  // Row to land on for `landOnKey`: its month header when it has one.
-  const landingRow = (key: string | null | undefined) => {
-    if (!key) return -1;
-    const index = rows.findIndex((row) => row.type === "card" && row.card.key.startsWith(key));
-    return index > 0 && rows[index - 1].type === "month" ? index - 1 : index;
-  };
+  }, [cards, rowHeight, gap]);
+  const listHeight = cards.length > 0 ? starts[cards.length - 1] + rowHeight : 0;
+  // Card to land on for `landOnKey` ("2022" or "2022-06"): the first one under it.
+  const landingRow = (key: string | null | undefined) => (key ? cards.findIndex((card) => card.key.startsWith(key)) : -1);
 
   // Where the list starts in the scroller's content: the scroller's top inset
   // (its padding, under the floating title), the large title, then one gap.
@@ -323,7 +311,7 @@ function PhonePeriodList({ libraryId, view, cards, scrollRef, landOnKey, onLande
   // the first frame shows the right cards, and the oldest never mount.
   useLayoutEffect(() => {
     const scroller = scrollRef.current;
-    if (!scroller || rows.length === 0) return;
+    if (!scroller || cards.length === 0) return;
     const margin = measureMargin();
     const landOnKey = landOnKeyRef.current;
     const target = landingRow(landOnKey);
@@ -336,7 +324,7 @@ function PhonePeriodList({ libraryId, view, cards, scrollRef, landOnKey, onLande
     updateRange(false);
     if (landOnKey) onLandedRef.current?.();
     // Once per set of cards, not on every re-render.
-  }, [scrollRef, rows]);
+  }, [scrollRef, cards]);
 
   useEffect(() => {
     const scroller = scrollRef.current;
@@ -358,34 +346,25 @@ function PhonePeriodList({ libraryId, view, cards, scrollRef, landOnKey, onLande
   const size = useThumbSize(gridRef, cards, ".period-grid__list");
   const totalCount = useMemo(() => cards.reduce((sum, card) => sum + card.count, 0), [cards]);
   const mounted: number[] = [];
-  for (let index = range[0]; index <= range[1] && index < rows.length; index++) mounted.push(index);
+  for (let index = range[0]; index <= range[1] && index < cards.length; index++) mounted.push(index);
 
   return (
     <div ref={gridRef} className={`period-grid period-grid--${view} period-grid--phone`} data-testid="period-grid">
       <PeriodGridHeader view={view} totalCount={totalCount} />
       <div className="period-grid__list" style={{ position: "relative", height: listHeight }}>
         {mounted.map((index) => {
-          const row = rows[index];
+          const card = cards[index];
           const style: CSSProperties = {
             position: "absolute",
             top: 0,
             left: 0,
             width: "100%",
-            height: phoneRowHeight(row, view),
+            height: rowHeight,
             transform: `translateY(${starts[index]}px)`,
           };
-          return row.type === "month" ? (
-            <h2
-              key={`m-${row.key}`}
-              className={`period-grid__month${row.first ? " period-grid__month--first" : ""}`}
-              data-testid="period-month-header"
-              style={style}
-            >
-              {formatMonthHeader(row.key)}
-            </h2>
-          ) : (
-            <div key={row.card.key} className="period-grid__slot" style={style}>
-              <PeriodCard libraryId={libraryId} card={row.card} view={cardView} size={size} phone onOpen={onOpen} />
+          return (
+            <div key={card.key} className="period-grid__slot" style={style}>
+              <PeriodCard libraryId={libraryId} card={card} view={view} size={size} phone onOpen={onOpen} />
             </div>
           );
         })}

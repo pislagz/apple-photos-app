@@ -384,7 +384,7 @@ export default function MobileLibrary({
   // over the cursor-paged `items`; Days and All Photos use the virtualized rows.
   const periodCards = useMemo(() => {
     if (!isTileView) return [];
-    return summary ? buildPeriodCards(view === "years" ? summary.years : summary.days, view === "months" ? "days" : view) : [];
+    return summary ? buildPeriodCards(view === "years" ? summary.years : view === "months" ? summary.months : summary.days, view) : [];
   }, [view, summary]);
   const rows = useMemo<LibraryRow[]>(() => (isTileView ? [] : buildRows(items, view, columns, oldestFirst, total === null ? null : total - newerLeft)), [isTileView, view, items, columns, oldestFirst, total, newerLeft]);
   // The row's flex gap (--grid-gap-dense) sits between cells, so cells share
