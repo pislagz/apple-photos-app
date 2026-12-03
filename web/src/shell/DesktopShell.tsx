@@ -320,8 +320,11 @@ export default function DesktopShell({
   // #513: the footer shows a hairline only while list content sits under it.
   const scrollRef = useRef<HTMLDivElement>(null);
   const [underFooter, setUnderFooter] = useState(false);
+  // #560: the glass title bar shows its hairline only once content is under it.
+  const [scrolled, setScrolled] = useState(false);
   const updateUnderFooter = useCallback(() => {
     const el = scrollRef.current;
+    if (el) setScrolled(el.scrollTop > 0);
     if (el) setUnderFooter(el.scrollHeight - el.scrollTop - el.clientHeight > 1);
   }, []);
   useEffect(() => {
@@ -472,7 +475,7 @@ export default function DesktopShell({
       </button>
       {/* inert while collapsed: the width animates to 0 but the links must
           leave the Tab order and the accessibility tree. */}
-      <aside className={`sidebar${underFooter ? " sidebar--footer-sep" : ""}`} id="app-sidebar"
+      <aside className={`sidebar${underFooter ? " sidebar--footer-sep" : ""}${scrolled ? " sidebar--scrolled" : ""}`} id="app-sidebar"
         aria-label="Sidebar"
         inert={!isOpen}
         onClick={(event) => {
@@ -481,6 +484,7 @@ export default function DesktopShell({
         }}
       >
         <div className="sidebar__scroll" ref={scrollRef} onScroll={updateUnderFooter}>
+        <div className="sidebar__titlebar" aria-hidden="true" data-testid="sidebar-titlebar" />
           <nav aria-label="Sections">
             <SidebarSection title="Photos">
               <ul>{PHOTOS_SECTION.map(renderItem)}</ul>
