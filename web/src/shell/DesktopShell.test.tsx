@@ -289,6 +289,29 @@ describe("sidebar toggle is never covered (#349)", () => {
   });
 });
 
+describe("narrow overlay keeps the toggle reachable (#558)", () => {
+  it("lifts the toggle above the overlay sidebar while it is open", () => {
+    const z = (sel: RegExp) => Number(css.match(sel)?.[1]);
+    const overlay = z(/\.shell--desktop\.shell--sidebar-narrow \.sidebar \{[^}]*z-index:\s*(\d+)/);
+    const toggle = z(/\.shell--desktop\.shell--sidebar-overlay-open \.sidebar-toggle \{[^}]*z-index:\s*(\d+)/);
+    expect(toggle).toBeGreaterThan(overlay);
+  });
+
+  it("labels the toggle Hide sidebar while the overlay is open and closes it", () => {
+    mockFetch(() => ({ items: [], next_cursor: null, years: [], months: [], days: [], tree: [], smart: [] }));
+    vi.stubGlobal("innerWidth", 800);
+    const { container } = render(
+      <DesktopShell me={ME_RESPONSE} activeLibraryId={1} onActiveLibraryChange={() => {}} onLogout={() => {}} />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Show sidebar" }));
+    const hide = screen.getByRole("button", { name: "Hide sidebar" });
+    expect(hide.getAttribute("aria-expanded")).toBe("true");
+    fireEvent.click(hide);
+    expect(container.querySelector(".shell--sidebar-overlay-open")).toBeNull();
+    expect(screen.getByRole("button", { name: "Show sidebar" })).toBeTruthy();
+  });
+});
+
 describe("DesktopShell with no library (#263)", () => {
   const noLibrary = (role: "admin" | "user"): MeResponse => ({ ...ME_RESPONSE, role, libraries: [] });
   const props = {

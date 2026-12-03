@@ -4877,6 +4877,13 @@ html.has-app-height .shell--mobile {
     visibility 0s; /* motion-allow: visibility flips instantly, nothing animates */
 }
 
+/* #558: the overlay sidebar (z-index 20) covers the toggle (z-index 11), so
+   the button vanishes exactly when it is needed to close the overlay. Lift
+   it above, where it sits as in the wide layout. */
+.shell--desktop.shell--sidebar-overlay-open .sidebar-toggle {
+  z-index: 21;
+}
+
 .shell--desktop {
   position: relative;
 }
