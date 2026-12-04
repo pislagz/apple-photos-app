@@ -101,6 +101,22 @@ describe("public/sw.js", () => {
     expect(fakeCaches.open).not.toHaveBeenCalled();
   });
 
+  it("never intercepts per-device app icons or their manifest (#590)", async () => {
+    const origin = "http://localhost:3000";
+    const fakeCaches = { open: vi.fn() };
+    const fetchHandler = loadFetchHandler(origin, fakeCaches, vi.fn());
+    for (const path of [
+      "/app-icons/dark/favicon-32x32.png",
+      "/api/device-app/manifest.webmanifest?icon=dark",
+      "/api/device-app/icons/k/s/apple-touch-icon.png?v=1",
+    ]) {
+      const event = makeFetchEvent(`${origin}${path}`);
+      fetchHandler(event);
+      expect(event.responded).toBeUndefined();
+    }
+    expect(fakeCaches.open).not.toHaveBeenCalled();
+  });
+
   it("returns a fresh 401 for /api/me after the session is revoked, never a stale cached 200", async () => {
     // The SW does not intercept /api/*, so it never calls caches.open/put for
     // it -- the real fetch (standing in for the server here) is the only

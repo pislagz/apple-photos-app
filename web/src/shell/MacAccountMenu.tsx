@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 import { type LibrarySummary, type MeResponse, removeAvatar } from "../api";
 import Avatar from "./Avatar";
 import AvatarPicker from "./AvatarPicker";
+import AppIconDialog from "./AppIconDialog";
 import ChangePasswordDialog from "./ChangePasswordDialog";
 import { PHOTO_FORMAT_FOOTER_MAC, PHOTO_FORMAT_LABEL, TRANSFER_FORMAT_OPTIONS, useTransferFormat } from "./export/transferFormat";
 import PasskeysDialog from "./PasskeysDialog";
@@ -66,6 +67,7 @@ export default function MacAccountMenu({
   const [pos, setPos] = useState({ left: 0, bottom: 0 });
   const [changingPassword, setChangingPassword] = useState(false);
   const [managingPasskeys, setManagingPasskeys] = useState(false);
+  const [choosingIcon, setChoosingIcon] = useState(false);
   const [choosingAvatar, setChoosingAvatar] = useState(false);
   const [transferFormat, setTransferFormat] = useTransferFormat();
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -358,6 +360,7 @@ export default function MacAccountMenu({
               )}
             {me.has_password !== false && item("Change Password…", act(() => setChangingPassword(true)))}
             {item("Passkeys…", act(() => setManagingPasskeys(true)))}
+            {item("App Icon (This Device)…", act(() => setChoosingIcon(true)))}
             <div role="separator" className="mac-menu__separator" />
             {item("Log Out", act(onLogout))}
           </div>,
@@ -375,6 +378,14 @@ export default function MacAccountMenu({
         <ChangePasswordDialog
           onClose={() => {
             setChangingPassword(false);
+            triggerRef.current?.focus();
+          }}
+        />
+      )}
+      {choosingIcon && (
+        <AppIconDialog
+          onClose={() => {
+            setChoosingIcon(false);
             triggerRef.current?.focus();
           }}
         />

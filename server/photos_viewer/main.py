@@ -8,6 +8,7 @@ or a `data/` directory anywhere in the repo.
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import pathlib
 import sqlite3
@@ -20,7 +21,7 @@ from fastapi.responses import FileResponse, Response
 from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
 from starlette.requests import Request
 
-from . import app_db, libraries, place_names
+from . import app_db, device_icons, libraries, place_names
 from .admin_panel import router as admin_panel_router
 from .family_login import router as family_login_router
 from .library_admin import reset_stale_indexing_state
@@ -199,6 +200,17 @@ def _reset_stale_indexing_on_startup(app: FastAPI) -> None:
         conn.close()
 
 
+async def _device_icon_cleanup_loop(app: FastAPI) -> None:
+    """#590: drop custom app icons nobody requested for 90 days, once a day."""
+    while True:
+        try:
+            data_dir = app.dependency_overrides.get(get_data_dir, get_data_dir)()
+            await asyncio.to_thread(device_icons.cleanup_stale, data_dir)
+        except Exception:
+            logger.exception("device icon cleanup failed")
+        await asyncio.sleep(24 * 3600)
+
+
 @asynccontextmanager
 async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
     _reset_stale_indexing_on_startup(app)
@@ -220,9 +232,11 @@ async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
     )
     app.state.prewarm_worker = prewarm_worker
     prewarm_worker.start()
+    icon_cleanup = asyncio.create_task(_device_icon_cleanup_loop(app))
     try:
         yield
     finally:
+        icon_cleanup.cancel()
         checker.stop()
         prewarm_worker.stop()
 
@@ -245,6 +259,7 @@ def create_app(web_dist_dir: pathlib.Path | None = None) -> FastAPI:
     app.include_router(library_zip_router)
     app.include_router(library_prewarm_router)
     app.include_router(user_avatar_router)
+    app.include_router(device_icons.router)
     app.include_router(admin_panel_router)
 
     @app.get("/api/health")

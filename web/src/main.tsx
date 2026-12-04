@@ -4,6 +4,7 @@ import AdminApp from "./admin/AdminApp";
 import ControlsGallery from "./admin/ui/ControlsGallery";
 import AppShell from "./shell/AppShell";
 import { thumbScheduler, watchScrollSpeed } from "./shell/library/thumbScheduler";
+import { installAppIcon } from "./deviceIcon";
 import { installAppHeight } from "./shell/appHeight";
 import { installThemeColor } from "./shell/themeColor";
 import { installBlockPageZoom } from "./shell/blockPageZoom";
@@ -31,6 +32,7 @@ createRoot(root).render(
   <StrictMode>{showGallery ? <ControlsGallery /> : isAdmin ? <AdminApp /> : <AppShell />}</StrictMode>,
 );
 
+installAppIcon();
 installAppHeight();
 installThemeColor();
 installBlockPageZoom();
